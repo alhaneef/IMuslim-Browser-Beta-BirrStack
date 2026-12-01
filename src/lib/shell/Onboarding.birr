@@ -1,0 +1,374 @@
+<template>
+  <div class="ob-backdrop" role="dialog" aria-modal="true" aria-label="{{ ariaLabel }}">
+    <div class="ob-card">
+      <div class="ob-dots" aria-hidden="true">
+        <span class="ob-dot" birr:class="{ 'ob-dot-on': stepIs1 }"></span>
+        <span class="ob-dot" birr:class="{ 'ob-dot-on': stepIs2 }"></span>
+        <span class="ob-dot" birr:class="{ 'ob-dot-on': stepIs3 }"></span>
+        <span class="ob-dot" birr:class="{ 'ob-dot-on': stepIs4 }"></span>
+        <span class="ob-dot" birr:class="{ 'ob-dot-on': stepIs5 }"></span>
+        <span class="ob-dot" birr:class="{ 'ob-dot-on': stepIs6 }"></span>
+      </div>
+
+      <div birr:if="stepIs1" class="ob-step">
+        <svg class="ob-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M9.5 9A17.5 17.5 0 1 0 38.5 9"/>
+          <path d="M24 17.2c-2.6-2.2-6.2-3.2-10-3.2v19c3.8 0 7.4 1 10 3.2 2.6-2.2 6.2-3.2 10-3.2V14c-3.8 0-7.4 1-10 3.2Z"/>
+          <path d="M24 17.2v19"/>
+        </svg>
+        <h2 class="ob-title">{{ s1Title }}</h2>
+        <p class="ob-body">{{ s1Body }}</p>
+      </div>
+
+      <div birr:if="stepIs2" class="ob-step">
+        <h2 class="ob-title">{{ s2Title }}</h2>
+        <p class="ob-body">{{ s2Body }}</p>
+        <p class="ob-label">{{ themeLabel }}: {{ themeValue }}</p>
+        <div class="ob-row">
+          <button class="btn btn-hairline" birr:class="{ 'ob-choice-on': themeIsLight }" birr:on:click="pickLight">{{ themeLight }}</button>
+          <button class="btn btn-hairline" birr:class="{ 'ob-choice-on': themeIsDark }" birr:on:click="pickDark">{{ themeDark }}</button>
+          <button class="btn btn-hairline" birr:class="{ 'ob-choice-on': themeIsSystem }" birr:on:click="pickSystem">{{ themeSystem }}</button>
+        </div>
+        <p class="ob-label">{{ languageLabel }}</p>
+        <div class="ob-row">
+          <button class="btn btn-hairline" birr:class="{ 'ob-choice-on': localeIsEn }" birr:on:click="pickEn">English</button>
+          <button class="btn btn-hairline" birr:class="{ 'ob-choice-on': localeIsAr }" birr:on:click="pickAr">العربية</button>
+        </div>
+      </div>
+
+      <div birr:if="stepIs3" class="ob-step">
+        <h2 class="ob-title">{{ s3Title }}</h2>
+        <p class="ob-body">{{ s3Body }}</p>
+        <label class="ob-field-label" for="ob-city">{{ cityLabel }}</label>
+        <input id="ob-city" class="field" type="text" birr:model="cityName" placeholder="{{ cityPlaceholder }}" />
+        <div class="ob-row">
+          <button class="btn btn-quiet" birr:on:click="applyCity">{{ applyCityLabel }}</button>
+          <button class="btn btn-hairline" birr:on:click="applyMakkah">{{ makkahLabel }}</button>
+        </div>
+        <p class="ob-note">{{ s3Note }}</p>
+      </div>
+
+      <div birr:if="stepIs4" class="ob-step">
+        <h2 class="ob-title">{{ s4Title }}</h2>
+        <p class="ob-body">{{ s4Body }}</p>
+        <div class="ob-row">
+          <button class="btn btn-solid" birr:on:click="allowNotifications">{{ allowLabel }}</button>
+          <button class="btn btn-hairline" birr:on:click="denyNotifications">{{ notNowLabel }}</button>
+        </div>
+        <p class="ob-note" birr:class="{ 'ob-note-ok': notifGranted }">{{ notifState }}</p>
+        <p class="ob-note" birr:if="bridgeIsWeb">{{ nativeNote }}</p>
+      </div>
+
+      <div birr:if="stepIs5" class="ob-step">
+        <h2 class="ob-title">{{ s5Title }}</h2>
+        <p class="ob-body">{{ s5Body }}</p>
+        <label class="ob-field-label" for="ob-pages">{{ pagesLabel }}</label>
+        <input id="ob-pages" class="field" type="number" min="1" max="604" birr:model="pagesPerDay" />
+        <button class="btn ob-azm" birr:class="{ 'ob-choice-on': azmOn }" birr:on:click="toggleAzm">{{ azmLabel }}</button>
+        <p class="ob-note">{{ azmNote }}</p>
+      </div>
+
+      <div birr:if="stepIs6" class="ob-step">
+        <h2 class="ob-title">{{ s6Title }}</h2>
+        <p class="ob-body">{{ s6Body }}</p>
+      </div>
+
+      <div class="ob-actions">
+        <button class="btn btn-hairline" birr:on:click="skip">{{ skipLabel }}</button>
+        <div class="ob-actions-end">
+          <button class="btn btn-hairline" birr:if="canGoBackStep" birr:on:click="prevStep">{{ backLabel }}</button>
+          <button id="ob-next" class="btn btn-solid" birr:if="stepNotLast" birr:on:click="nextStep">{{ nextLabel }}</button>
+          <button id="ob-finish" class="btn btn-solid" birr:if="stepIsLast" birr:on:click="finish">{{ finishLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { t } from '../i18n';
+import { completeOnboarding, setPermission, setTheme, settings } from '../stores/settings';
+import { setLocale } from '../stores/settings';
+import { getShellBridge } from '../bridge/shell-bridge';
+import { khatm, setPlan } from '../apps/khatm/khatm-store';
+import { setLocation } from '../apps/salah/salah-store';
+
+const MAKKAH = { latitude: 21.4225, longitude: 39.8262, label: 'Makkah', utcOffsetHours: 3 };
+
+export default {
+  name: 'Onboarding',
+  setup() {
+    const step = signal(1);
+    const cityName = signal('');
+    const pagesPerDay = signal(String(khatm.value.plan.pagesPerDay));
+    const azmOn = signal(khatm.value.plan.azm === true);
+    const notifStateValue = signal(settings.value.permissions.notifications);
+
+    const ariaLabel = computed(() => t('onboarding.step1.title'));
+    const stepIs1 = computed(() => step.value === 1);
+    const stepIs2 = computed(() => step.value === 2);
+    const stepIs3 = computed(() => step.value === 3);
+    const stepIs4 = computed(() => step.value === 4);
+    const stepIs5 = computed(() => step.value === 5);
+    const stepIs6 = computed(() => step.value === 6);
+    const stepIsLast = computed(() => step.value >= 6);
+    const stepNotLast = computed(() => step.value < 6);
+    const canGoBackStep = computed(() => step.value > 1);
+
+    const s1Title = computed(() => t('onboarding.step1.title'));
+    const s1Body = computed(() => t('onboarding.step1.body'));
+    const s2Title = computed(() => t('onboarding.step2.title'));
+    const s2Body = computed(() => t('onboarding.step2.body'));
+    const s3Title = computed(() => t('onboarding.step3.title'));
+    const s3Body = computed(() => t('onboarding.step3.body'));
+    const s3Note = computed(() => t('dashboard.locationNote'));
+    const s4Title = computed(() => t('onboarding.step4.title'));
+    const s4Body = computed(() => t('onboarding.step4.body'));
+    const s5Title = computed(() => t('onboarding.step5.title'));
+    const s5Body = computed(() => t('onboarding.step5.body'));
+    const s6Title = computed(() => t('onboarding.step6.title'));
+    const s6Body = computed(() => t('onboarding.step6.body'));
+
+    const themeLabel = computed(() => t('settings.theme'));
+    const themeValue = computed(() => t('settings.theme.' + settings.value.theme));
+    const themeLight = computed(() => t('settings.theme.light'));
+    const themeDark = computed(() => t('settings.theme.dark'));
+    const themeSystem = computed(() => t('settings.theme.system'));
+    const languageLabel = computed(() => t('settings.language'));
+    const themeIsLight = computed(() => settings.value.theme === 'light');
+    const themeIsDark = computed(() => settings.value.theme === 'dark');
+    const themeIsSystem = computed(() => settings.value.theme === 'system');
+    const localeIsEn = computed(() => settings.value.locale === 'en');
+    const localeIsAr = computed(() => settings.value.locale === 'ar');
+
+    const cityLabel = computed(() => t('salah.label'));
+    const cityPlaceholder = computed(() => t('salah.label'));
+    const applyCityLabel = computed(() => t('permissions.allow'));
+    const makkahLabel = computed(() => t('onboarding.step3.manual'));
+
+    const allowLabel = computed(() => t('permissions.allow'));
+    const notNowLabel = computed(() => t('permissions.deny'));
+    const notifGranted = computed(() => notifStateValue.value === 'granted');
+    const notifState = computed(() => t('permissions.notifications') + ': ' + t('permissions.state.' + notifStateValue.value));
+    const bridgeIsWeb = computed(() => getShellBridge().name === 'web');
+    const nativeNote = computed(() => t('permissions.needsNative'));
+
+    const pagesLabel = computed(() => t('khatm.pagesPerDay'));
+    const azmLabel = computed(() => t('khatm.azm'));
+    const azmNote = computed(() => t('khatm.azmDesc'));
+
+    const skipLabel = computed(() => t('onboarding.skip'));
+    const backLabel = computed(() => t('onboarding.back'));
+    const nextLabel = computed(() => t('onboarding.next'));
+    const finishLabel = computed(() => t('onboarding.finish'));
+
+    function pickLight() {
+      setTheme('light');
+    }
+
+    function pickDark() {
+      setTheme('dark');
+    }
+
+    function pickSystem() {
+      setTheme('system');
+    }
+
+    function pickEn() {
+      setLocale('en');
+    }
+
+    function pickAr() {
+      setLocale('ar');
+    }
+
+    function applyCity() {
+      const label = cityName.value.trim().slice(0, 80);
+      if (label.length === 0) return;
+      /* The alpha keeps the Makkah coordinates until precise coordinates are
+         entered in Salah settings; the label is stored honestly as chosen. */
+      setLocation({ ...MAKKAH, label });
+      step.value = 4;
+    }
+
+    function applyMakkah() {
+      setLocation(MAKKAH);
+      step.value = 4;
+    }
+
+    async function allowNotifications() {
+      const bridge = getShellBridge();
+      const answer = await bridge.requestPermission('notifications', t('permissions.notifications.desc'));
+      notifStateValue.value = answer;
+      setPermission('notifications', answer);
+    }
+
+    function denyNotifications() {
+      notifStateValue.value = 'denied';
+      setPermission('notifications', 'denied');
+    }
+
+    function toggleAzm() {
+      azmOn.value = !azmOn.value;
+    }
+
+    function persistPlan() {
+      const parsed = Number.parseInt(pagesPerDay.value, 10);
+      const pages = Number.isFinite(parsed) && parsed >= 1 && parsed <= 604 ? parsed : khatm.value.plan.pagesPerDay;
+      setPlan({ ...khatm.value.plan, pagesPerDay: pages, azm: azmOn.value });
+    }
+
+    function nextStep() {
+      if (step.value === 5) persistPlan();
+      if (step.value < 6) step.value = step.value + 1;
+    }
+
+    function prevStep() {
+      if (step.value > 1) step.value = step.value - 1;
+    }
+
+    function skip() {
+      persistPlan();
+      completeOnboarding();
+    }
+
+    function finish() {
+      persistPlan();
+      completeOnboarding();
+    }
+
+    return {
+      ariaLabel, stepIs1, stepIs2, stepIs3, stepIs4, stepIs5, stepIs6,
+      stepIsLast, stepNotLast, canGoBackStep,
+      s1Title, s1Body, s2Title, s2Body, s3Title, s3Body, s3Note,
+      s4Title, s4Body, s5Title, s5Body, s6Title, s6Body,
+      themeLabel, themeValue, themeLight, themeDark, themeSystem, languageLabel,
+      themeIsLight, themeIsDark, themeIsSystem, localeIsEn, localeIsAr,
+      cityName, cityLabel, cityPlaceholder, applyCityLabel, makkahLabel,
+      allowLabel, notNowLabel, notifGranted, notifState, bridgeIsWeb, nativeNote,
+      pagesPerDay, pagesLabel, azmOn, azmLabel, azmNote,
+      skipLabel, backLabel, nextLabel, finishLabel,
+      pickLight, pickDark, pickSystem, pickEn, pickAr,
+      applyCity, applyMakkah, allowNotifications, denyNotifications,
+      toggleAzm, nextStep, prevStep, skip, finish
+    };
+  }
+};
+</script>
+
+<style scoped>
+.ob-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--surface-0);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+}
+
+.ob-card {
+  width: min(460px, 100%);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-modal);
+  padding: var(--sp-6);
+}
+
+.ob-dots {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.ob-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.ob-dot-on {
+  background: var(--accent);
+}
+
+.ob-step {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.ob-mark {
+  width: 56px;
+  height: 56px;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ob-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.ob-body {
+  margin: 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.ob-label {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ob-field-label {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ob-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.ob-choice-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ob-azm {
+  justify-self: start;
+}
+
+.ob-note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.ob-note-ok {
+  color: var(--accent-strong);
+}
+
+.ob-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+}
+
+.ob-actions-end {
+  display: flex;
+  gap: var(--sp-2);
+}
+</style>

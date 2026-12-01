@@ -5,6 +5,8 @@ import {
   isDark,
   setTheme,
   setLocale,
+  setPermission,
+  completeOnboarding,
   applyTheme,
   applyLocale,
   initSettings
@@ -32,7 +34,7 @@ describe('settings signals store', () => {
   it('setTheme persists through the schema-versioned store', () => {
     setTheme('dark');
     const reloaded = loadStore<unknown>(KEY, 1);
-    expect(reloaded).toEqual({ theme: 'dark', locale: 'en' });
+    expect(reloaded).toEqual({ ...SETTINGS_DEFAULTS, theme: 'dark' });
     expect(isDark.value).toBe(true);
   });
 
@@ -48,11 +50,29 @@ describe('settings signals store', () => {
 
   it('setLocale persists and updates the document direction', () => {
     setLocale('ar');
-    expect(loadStore<unknown>(KEY, 1)).toEqual({ theme: 'system', locale: 'ar' });
+    expect(loadStore<unknown>(KEY, 1)).toEqual({ ...SETTINGS_DEFAULTS, locale: 'ar' });
     expect(document.documentElement.dir).toBe('rtl');
     expect(document.documentElement.lang).toBe('ar');
     setLocale('en');
     expect(document.documentElement.dir).toBe('ltr');
+  });
+
+  it('completeOnboarding stamps the timestamp and persists it', () => {
+    completeOnboarding();
+    expect(settings.value.onboardedAt).not.toBeNull();
+    const reloaded = loadStore<{ onboardedAt: string | null }>(KEY, 1);
+    expect(typeof reloaded?.onboardedAt).toBe('string');
+  });
+
+  it('setPermission persists one ledger entry without touching the rest', () => {
+    setPermission('notifications', 'granted');
+    setPermission('camera', 'denied');
+    expect(settings.value.permissions.notifications).toBe('granted');
+    expect(settings.value.permissions.camera).toBe('denied');
+    expect(settings.value.permissions.location).toBe('prompt');
+    const reloaded = loadStore<{ permissions: Record<string, string> }>(KEY, 1);
+    expect(reloaded?.permissions['notifications']).toBe('granted');
+    expect(reloaded?.permissions['camera']).toBe('denied');
   });
 
   it('applyTheme toggles the dark class on the document element', () => {

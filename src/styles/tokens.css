@@ -1,36 +1,45 @@
 /*
- * Design tokens — docs/UI_UX_DESIGN_STANDARD.md Sections 3-5. Values are the
- * binding palette; themes swap the variables, components reference them.
- * BismiLLAH Ar-Rahman Ar-Raheem.
+ * Design tokens — "Sahar" (the pre-dawn light), docs/UI-UX-REBUILD.md §1-3.
+ * The ground-up rebuild: values are entirely new; the variable names stay
+ * stable so every component migrates cleanly. Binding for Alpha Preview
+ * 0.00001. BismiLLAH Ar-Rahman Ar-Raheem.
  */
 :root {
-  /* Light theme (default, white-first) */
+  /* Sahar canvas: pure solid white; the only alternate surface is a barely
+     there warm gray for grouped sections (never gray-on-gray panels). */
   --surface-0: #ffffff;
-  --surface-1: #f7f8fa;
-  --surface-2: #eff1f4;
-  --border-1: #e4e7ec;
-  --text-1: #0e1116;
-  --text-2: #4b5563;
-  --text-3: #8b93a1;
-  --accent: #0e7a5f;
-  --accent-strong: #0c6b53;
-  --accent-soft: #e7f3ef;
+  --surface-1: #ffffff;
+  --surface-2: #fafaf8;
+  --border-1: #ececea;
+  --border-strong: #d9d9d5;
+
+  /* Ink */
+  --text-1: #17181a;
+  --text-2: #6b6d71;
+  --text-3: #9a9c9f;
+
+  /* The single accent family: deep Medina green; gold is reserved for
+     sacred citation marks and nothing else (UI-UX-REBUILD §1). */
+  --accent: #0e7a4a;
+  --accent-strong: #0b5f3a;
+  --accent-soft: #e9f5ef;
+  --gold: #b7791f;
+  --gold-soft: #f8efdd;
   --danger: #b3261e;
+  --danger-soft: #fbeae9;
   --warning: #8a5a00;
   --info: #155e9c;
 
-  /* Typography (UI/UX standard Section 4): system stacks, zero webfont bytes */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Typography (UI-UX §2): system stacks, zero webfont bytes */
+  --font-sans: ui-sans-serif, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   --font-arabic: 'Segoe UI Arabic', 'Geeza Pro', 'Noto Naskh Arabic', system-ui, sans-serif;
-
-  /* Fluid scale (UI/UX standard Section 4.3) */
-  --fs-display: clamp(1.75rem, 3vw, 2.5rem);
-  --fs-title: clamp(1.25rem, 2vw, 1.625rem);
+  --fs-display: clamp(1.75rem, 6vw, 2.5rem);
+  --fs-title: clamp(1.15rem, 2.4vw, 1.4375rem);
   --fs-body: 1rem;
   --fs-secondary: 0.875rem;
   --fs-caption: 0.75rem;
 
-  /* Spacing on the 4px grid (UI/UX standard Section 5.1) */
+  /* Spacing on the 4px grid (UI-UX §3): mobile page padding 16, desktop 32 */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -38,31 +47,54 @@
   --sp-6: 24px;
   --sp-8: 32px;
   --sp-12: 48px;
+  --sp-16: 64px;
 
-  /* Radii and motion (UI/UX standard Sections 6-7) */
-  --radius-card: 12px;
+  /* Radii (UI-UX §3): controls 8, cards 14, sheets/modals 22 */
   --radius-control: 8px;
-  --radius-modal: 16px;
+  --radius-card: 14px;
+  --radius-modal: 22px;
+  /* Legacy aliases (components reference these names) */
+  --radius-s: var(--radius-control);
+  --radius-m: var(--radius-card);
+  --radius-l: var(--radius-modal);
+
+  /* Motion (UI-UX §3): 140 state / 240 enter / 320 sheet */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --dur-state: 120ms;
-  --dur-enter: 180ms;
-  --dur-surface: 240ms;
+  --dur-state: 140ms;
+  --dur-enter: 240ms;
+  --dur-surface: 320ms;
+  --dur-state-old: 120ms;
+
+  /* Structure without elevation: borders + space, never blur */
+  --ring: 2px solid var(--accent);
+  --ring-offset: 2px;
+
+  /* Shell metrics (UI-UX §4): mobile-first breakpoints */
+  --nav-height-mobile: 56px;
+  --rail-width: 56px;
+  --toolbar-height: 52px;
+  --bp-tablet: 641px;
+  --bp-desktop: 1025px;
 }
 
 [data-theme='dark'],
 .dark {
-  /* Dark theme: intentional palette, never an inverted light (Section 3.2) */
-  --surface-0: #0f1115;
-  --surface-1: #171a21;
-  --surface-2: #1f242e;
-  --border-1: #2a303c;
-  --text-1: #e9ecf2;
-  --text-2: #9aa3b2;
-  --text-3: #6b7484;
-  --accent: #2fa37f;
-  --accent-strong: #37b48d;
-  --accent-soft: #17352b;
+  /* Dark theme: intentional night palette, never an inverted light */
+  --surface-0: #101210;
+  --surface-1: #161915;
+  --surface-2: #1d211c;
+  --border-1: #2a2f28;
+  --border-strong: #3a4038;
+  --text-1: #eceee9;
+  --text-2: #a2a8a0;
+  --text-3: #71776f;
+  --accent: #35a878;
+  --accent-strong: #45bb8b;
+  --accent-soft: #16302a;
+  --gold: #d9a441;
+  --gold-soft: #2e2716;
   --danger: #e2574c;
+  --danger-soft: #3a1c1a;
   --warning: #d19a2f;
   --info: #4c9fd8;
 }

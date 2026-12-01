@@ -8,14 +8,18 @@
 import { computed, signal } from 'birrstack-core';
 import { loadStore, saveStore } from '../core/storage';
 import {
+  needsOnboarding,
   normalizeSettings,
   SETTINGS_DEFAULTS,
   type Locale,
+  type PermissionKind,
+  type PermissionState,
   type Settings,
   type ThemeMode
 } from './settings-schema';
 
-export type { Locale, Settings, ThemeMode };
+export type { Locale, PermissionKind, PermissionState, Settings, ThemeMode };
+export { needsOnboarding };
 
 const SETTINGS_KEY = 'imuslim.settings';
 const SETTINGS_SCHEMA_VERSION = 1;
@@ -49,6 +53,21 @@ export function setLocale(locale: Locale): void {
   settings.value = { ...settings.value, locale };
   saveStore(SETTINGS_KEY, SETTINGS_SCHEMA_VERSION, settings.value);
   applyLocale();
+}
+
+/** Record a completed first-run onboarding (UI-UX-REBUILD §7). */
+export function completeOnboarding(): void {
+  settings.value = { ...settings.value, onboardedAt: new Date().toISOString() };
+  saveStore(SETTINGS_KEY, SETTINGS_SCHEMA_VERSION, settings.value);
+}
+
+/** Persist a permission answer from onboarding or Settings > Permissions. */
+export function setPermission(kind: PermissionKind, state: PermissionState): void {
+  settings.value = {
+    ...settings.value,
+    permissions: { ...settings.value.permissions, [kind]: state }
+  };
+  saveStore(SETTINGS_KEY, SETTINGS_SCHEMA_VERSION, settings.value);
 }
 
 export function applyTheme(): void {

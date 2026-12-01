@@ -1,7 +1,8 @@
 /*
- * Base styles — reset-lite plus the global a11y contract of
- * docs/UI_UX_DESIGN_STANDARD.md Section 8 (visible focus, reduced motion).
- * BismiLLAH Ar-Rahman Ar-Raheem.
+ * Base styles — the Sahar shared language (docs/UI-UX-REBUILD.md §6):
+ * white surfaces, hairline structure, green accent, visible focus,
+ * reduced-motion respect. Legacy class contracts (.card family) are kept
+ * so every rebuilt app inherits the new look. BismiLLAH Ar-Rahman Ar-Raheem.
  */
 *,
 *::before,
@@ -22,6 +23,7 @@ body {
   color: var(--text-1);
   background: var(--surface-0);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 [lang='ar'],
@@ -46,9 +48,14 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--ring);
+  outline-offset: var(--ring-offset);
   border-radius: var(--radius-control);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -62,14 +69,18 @@ button {
 }
 
 /*
- * Shared card surface (UI/UX standard Section 6.3) — used by dashboard
- * widgets and app pages. Widget-specific styles stay scoped in components.
+ * Surfaces: a card is a white panel separated by a hairline — space and
+ * border do the work shadows used to do (UI-UX §1, §6).
  */
 .card {
   background: var(--surface-1);
   border: 1px solid var(--border-1);
   border-radius: var(--radius-card);
   padding: var(--sp-4) var(--sp-6);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card-header {
@@ -84,25 +95,26 @@ button {
   margin: 0;
   font-size: var(--fs-body);
   font-weight: 600;
-  color: var(--text-2);
+  color: var(--text-1);
 }
 
 .card-refresh {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  border: none;
-  background: none;
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
   color: var(--accent);
   border-radius: var(--radius-control);
   padding: var(--sp-1) var(--sp-2);
   font-size: var(--fs-caption);
-  font-weight: 500;
-  transition: background var(--dur-state) var(--ease-standard);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard), border-color var(--dur-state) var(--ease-standard);
 }
 
 .card-refresh:hover {
   background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .card-note {
@@ -123,4 +135,247 @@ button {
   margin: 0;
   font-size: var(--fs-secondary);
   color: var(--text-2);
+}
+
+/* Buttons (UI-UX §6): solid green / quiet / hairline */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard), border-color var(--dur-state) var(--ease-standard), color var(--dur-state) var(--ease-standard);
+}
+
+.btn-solid {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-solid:hover {
+  background: var(--accent-strong);
+}
+
+.btn-quiet {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.btn-quiet:hover {
+  border-color: var(--accent);
+}
+
+.btn-hairline {
+  background: var(--surface-1);
+  color: var(--text-1);
+  border-color: var(--border-1);
+}
+
+.btn-hairline:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.btn-danger {
+  background: var(--surface-1);
+  color: var(--danger);
+  border-color: var(--border-1);
+}
+
+.btn-danger:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* Fields (UI-UX §6): hairline input, green focus ring */
+.field {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+
+.field::placeholder {
+  color: var(--text-3);
+}
+
+.field:focus-visible {
+  outline: var(--ring);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+/* Badges: status dots and sacred marks */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border-1);
+}
+
+.badge-accent {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: transparent;
+}
+
+.badge-gold {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border-color: transparent;
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+/* Sacred text (UI-UX §2): Uthmani rendering with the gold mark */
+.sacred-text {
+  font-size: 1.375rem;
+  line-height: 2.1;
+  color: var(--text-1);
+}
+
+.sacred-ref {
+  color: var(--gold);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Empty states (UI-UX §6): icon + one line + action */
+.empty-state {
+  display: grid;
+  place-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-12) var(--sp-4);
+  text-align: center;
+  color: var(--text-3);
+}
+
+.empty-state-title {
+  margin: 0;
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* Sheets: bottom on mobile, side panel on >=641px (UI-UX §4) */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 24, 26, 0.28);
+  z-index: 60;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  background: var(--surface-1);
+  border-top: 1px solid var(--border-1);
+  border-radius: var(--radius-modal) var(--radius-modal) 0 0;
+  padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  max-height: 82vh;
+  overflow-y: auto;
+  animation: sheet-in var(--dur-surface) var(--ease-standard);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 641px) {
+  .sheet {
+    left: auto;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: min(420px, 90vw);
+    border-top: none;
+    border-inline-start: 1px solid var(--border-1);
+    border-radius: 0;
+    animation: sheet-side var(--dur-surface) var(--ease-standard);
+  }
+
+  @keyframes sheet-side {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+}
+
+/* Bottom navigation bar (mobile native first, UI-UX §4) */
+.bottom-nav {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav-height-mobile);
+  background: var(--surface-1);
+  border-top: 1px solid var(--border-1);
+  z-index: 50;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  border: none;
+  background: none;
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 600;
+  min-height: 48px;
+}
+
+.bottom-nav-item-active {
+  color: var(--accent);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+
+@media (min-width: 641px) {
+  .bottom-nav {
+    display: none;
+  }
+}
+
+/* Scrollbars stay quiet on white */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
