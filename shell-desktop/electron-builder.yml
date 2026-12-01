@@ -1,0 +1,42 @@
+# electron-builder configuration - IMuslim Browser (BirrStack Edition) desktop shell.
+# Artifacts are built locally into release-local/ (no publish, no auto-update feed).
+# BismiLLAH Ar-Rahman Ar-Raheem.
+appId: com.imuslim.browser
+productName: IMuslim Browser
+directories:
+  output: release-local
+  buildResources: build
+files:
+  - main.js
+  - preload.cjs
+  - build/**/*
+compression: normal
+publish: null
+# NSIS uninstaller generation runs the installer stub once; on Linux
+# electron-builder 26 uses its bundled wine toolset for that (checksum-pinned,
+# ~32 MB, cached under ~/.cache/electron-builder). Without it the build tries
+# the system `wine` binary, which is not installed here.
+toolsets:
+  wine: "1.0.1"
+# The built BirrStack web app (UI) ships as a resource next to the asar:
+# main.js loads it from process.resourcesPath/dist in packaged mode.
+extraResources:
+  - from: dist
+    to: dist
+win:
+  target: nsis
+  icon: build/icon.ico
+  # No Authenticode certificate is configured (release notes state this
+  # honestly, per docs/ENGINE-ARCHITECTURE.md Section 3). signExecutable:false
+  # skips signing (and its wine dependency on Linux) while keeping exe icon
+  # and metadata editing enabled.
+  signExecutable: false
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: IMuslim-Browser-Setup-${version}.${ext}
+linux:
+  target: AppImage
+  icon: build/icon.png
+  category: Network
+  artifactName: IMuslim-Browser-${version}.${ext}

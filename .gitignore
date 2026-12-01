@@ -27,3 +27,16 @@ Thumbs.db
 
 # Test artifacts
 coverage/
+
+# Local shell build outputs (recreated by rebuild commands)
+shell-desktop/node_modules/
+shell-desktop/dist/
+shell-desktop/release-local/
+shell-desktop/win-unpacked/
+shell-desktop/linux-unpacked/
+shell-desktop/core
+shell-android/.gradle/
+shell-android/build/
+shell-android/app/build/
+shell-android/app/src/main/assets/dist/
+shell-android/local.properties

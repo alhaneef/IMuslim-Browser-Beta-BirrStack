@@ -1,0 +1,6 @@
+# Gradle build artifacts (keystore + keystore.properties stay committable:
+# rebuild.sh signs the release APK with them).
+.gradle/
+build/
+app/build/
+local.properties
