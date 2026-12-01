@@ -81,12 +81,33 @@ export default {
       })
     );
 
+    const utcTimesTomorrow = computed(() => {
+      const tm = new Date(
+        now.value.getFullYear(),
+        now.value.getMonth(),
+        now.value.getDate() + 1
+      );
+      return computePrayerTimes({
+        year: tm.getFullYear(),
+        month: tm.getMonth() + 1,
+        day: tm.getDate(),
+        latitude: MAKKAH.latitude,
+        longitude: MAKKAH.longitude,
+        utcOffsetHours: 0,
+        method: METHODS.UMM_AL_QURA,
+        asrSchool: 'standard',
+        highLatitude: 'angle'
+      });
+    });
+
     const nowUtcHours = computed(() => {
       const d = now.value;
       return d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
     });
 
-    const next = computed(() => nextPrayerFrom(utcTimes.value, nowUtcHours.value));
+    const next = computed(() =>
+      nextPrayerFrom(utcTimes.value, nowUtcHours.value, utcTimesTomorrow.value.fajr)
+    );
 
     const nextNameLabel = computed(() => {
       const n = next.value;
@@ -101,7 +122,8 @@ export default {
     const nextTime = computed(() => {
       const n = next.value;
       if (!n) return '';
-      const shown = fixHour(utcTimes.value[n.name] + MAKKAH.utcOffsetHours);
+      // n.hours carries tomorrow's fajr in the wrapped (past-isha) case.
+      const shown = fixHour(n.hours + MAKKAH.utcOffsetHours);
       return formatHours(shown);
     });
 

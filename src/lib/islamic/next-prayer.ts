@@ -11,15 +11,21 @@ export const SALAH_PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as cons
 
 export interface NextPrayer {
   name: PrayerName;
-  /** Decimal local hours of the next prayer on this calendar day. */
+  /** Decimal local hours of the next prayer (tomorrow's fajr when wrapped). */
   hours: number;
   /** Minutes remaining until the next prayer (0 if now is past all of them). */
   minutesUntil: number;
-  /** True when every prayer of the day has passed. */
+  /** True when every prayer of the day has passed and no tomorrow data was given. */
   dayComplete: boolean;
+  /** True when the countdown rolled over to tomorrow's fajr. */
+  wrapped: boolean;
 }
 
-export function nextPrayerFrom(times: PrayerTimes, nowHours: number): NextPrayer {
+export function nextPrayerFrom(
+  times: PrayerTimes,
+  nowHours: number,
+  tomorrowFajrHours?: number
+): NextPrayer {
   for (const name of PRAYER_ORDER) {
     const hours = times[name];
     if (!Number.isNaN(hours) && hours > nowHours) {
@@ -27,16 +33,29 @@ export function nextPrayerFrom(times: PrayerTimes, nowHours: number): NextPrayer
         name,
         hours,
         minutesUntil: Math.max(0, Math.round((hours - nowHours) * 60)),
-        dayComplete: false
+        dayComplete: false,
+        wrapped: false
       };
     }
+  }
+  // Past isha: count down to tomorrow's fajr when the caller supplies it
+  // (SPEC 11.2 - the dashboard never shows an empty countdown).
+  if (tomorrowFajrHours !== undefined && !Number.isNaN(tomorrowFajrHours)) {
+    return {
+      name: 'fajr',
+      hours: tomorrowFajrHours,
+      minutesUntil: Math.max(1, Math.round((24 - nowHours + tomorrowFajrHours) * 60)),
+      dayComplete: false,
+      wrapped: true
+    };
   }
   const isha = times['isha'];
   return {
     name: 'fajr',
     hours: isha,
     minutesUntil: 0,
-    dayComplete: true
+    dayComplete: true,
+    wrapped: false
   };
 }
 

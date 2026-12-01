@@ -31,7 +31,26 @@ describe('next prayer resolution', () => {
   it('reports the day complete after isha', () => {
     const next = nextPrayerFrom(times, 23.9);
     expect(next.dayComplete).toBe(true);
+    expect(next.wrapped).toBe(false);
     expect(next.minutesUntil).toBe(0);
+  });
+
+  it('counts down to tomorrow fajr after isha when tomorrow data is given', () => {
+    // 21:30 local, tomorrow fajr 05:12 -> 7h42m = 462 minutes.
+    const next = nextPrayerFrom(times, 21.5, 5.2);
+    expect(next.name).toBe('fajr');
+    expect(next.wrapped).toBe(true);
+    expect(next.dayComplete).toBe(false);
+    expect(next.minutesUntil).toBe(Math.round((24 - 21.5 + 5.2) * 60));
+    expect(next.minutesUntil).toBe(462);
+  });
+
+  it('rolls over the midnight boundary with correct arithmetic', () => {
+    // 23:59 -> tomorrow fajr 02:21: (24 - 23.9833 + 2.35) * 60 = 142 minutes.
+    const next = nextPrayerFrom(times, 23.9833, 2.35);
+    expect(next.wrapped).toBe(true);
+    expect(next.minutesUntil).toBe(Math.round((24 - 23.9833 + 2.35) * 60));
+    expect(next.minutesUntil).toBe(142);
   });
 
   it('handles NaN prayer times gracefully', () => {

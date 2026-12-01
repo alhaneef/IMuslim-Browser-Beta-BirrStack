@@ -210,11 +210,37 @@ export default {
       return d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
     });
 
-    const next = computed(() => nextPrayerFrom(utcTimes.value, nowUtcHours.value));
+    /* Past isha the countdown rolls to tomorrow's fajr (SPEC 11.2), so the
+       card never goes empty or shows a stale 0m overnight. */
+    const utcTimesTomorrow = computed(() => {
+      const tm = new Date(
+        now.value.getFullYear(),
+        now.value.getMonth(),
+        now.value.getDate() + 1
+      );
+      return computePrayerTimes({
+        year: tm.getFullYear(),
+        month: tm.getMonth() + 1,
+        day: tm.getDate(),
+        latitude: salahSettings.value.location.latitude,
+        longitude: salahSettings.value.location.longitude,
+        utcOffsetHours: 0,
+        method: METHODS[salahSettings.value.method],
+        asrSchool: salahSettings.value.asrSchool,
+        highLatitude: salahSettings.value.highLatitude
+      });
+    });
+
+    const next = computed(() =>
+      nextPrayerFrom(utcTimes.value, nowUtcHours.value, utcTimesTomorrow.value.fajr)
+    );
     const dayComplete = computed(() => next.value.dayComplete === true);
     const nextName = computed(() => t('prayer.' + next.value.name));
     const nextCountdown = computed(() => formatCountdown(next.value.minutesUntil));
-    const nextAdhan = computed(() => formatHours(displayTimes.value[next.value.name]));
+    /* n.hours carries tomorrow's fajr in the wrapped (past-isha) case. */
+    const nextAdhan = computed(() =>
+      formatHours(fixHour(next.value.hours + salahSettings.value.location.utcOffsetHours))
+    );
     const fajrTime = computed(() => formatHours(displayTimes.value.fajr));
     const locationLabel = computed(() => salahSettings.value.location.label);
 
