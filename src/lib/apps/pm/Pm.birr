@@ -1,0 +1,390 @@
+<template>
+  <div class="pm">
+    <h1 class="page-title">{{ title }}</h1>
+
+    <section class="new-row">
+      <label class="sr-only" for="pm-project-name">{{ newProjectLabel }}</label>
+      <input id="pm-project-name" type="text" maxlength="120" value="{{ newProjectName }}" birr:on:input="onNewProjectInput" birr:on:keydown="onNewProjectKey" placeholder="{{ newProjectLabel }}" class="text-input" />
+      <button class="primary-btn" birr:on:click="createProject">{{ addLabel }}</button>
+    </section>
+
+    <p birr:if="noProjects" class="empty-note">{{ noProjectsLabel }}</p>
+
+    <section class="projects">
+      <div birr:for="project in projectCards" birr:key="project.id" class="project-card" birr:class="{ 'project-done': project.status === 'done' }">
+        <div class="project-head">
+          <h2 class="project-name">{{ project.name }}</h2>
+          <span class="project-count">{{ project.open }} {{ tasksLabel }}</span>
+        </div>
+        <div class="status-row">
+          <button birr:for="s in statusOptions" birr:key="s.id" class="status-btn" birr:class="{ 'status-btn-on': project.status === s.id }" birr:on:click="setStatusFor(project.id, s.id)" aria-pressed="{{ project.status === s.id }}">{{ s.label }}</button>
+          <button class="ghost-btn danger" birr:on:click="removeProject(project.id)">{{ deleteLabel }}</button>
+        </div>
+        <div class="task-list">
+          <div birr:for="task in projectTasks(project.id)" birr:key="task.id" class="task">
+            <input type="checkbox" checked="{{ isDone(task.id) }}" birr:on:change="toggleTask(task.id)" class="task-check" aria-label="{{ isDone(task.id) ? markOpenLabel : markDoneLabel }}" />
+            <span class="task-title" birr:class="{ 'task-done': isDone(task.id) }">{{ taskTitle(task.id) }}</span>
+            <button class="ghost-btn" birr:on:click="removeTask(task.id)">{{ deleteLabel }}</button>
+          </div>
+        </div>
+        <div class="new-row task-new">
+          <label class="sr-only" for="task-{{ project.id }}">{{ newTaskLabel }}</label>
+          <input id="{{ projectIdFor(project.id) }}" type="text" maxlength="200" birr:on:keydown="onTaskKeydown" placeholder="{{ newTaskLabel }}" class="text-input" />
+          <button class="primary-btn" birr:on:click="onTaskClick">{{ addLabel }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-card inbox">
+      <div class="project-head">
+        <h2 class="project-name">{{ inboxLabel }}</h2>
+        <span class="project-count">{{ inboxCount }} {{ tasksLabel }}</span>
+      </div>
+      <div class="task-list">
+        <div birr:for="task in inboxItems" birr:key="task.id" class="task">
+          <input type="checkbox" checked="{{ isDone(task.id) }}" birr:on:change="toggleTask(task.id)" class="task-check" aria-label="{{ isDone(task.id) ? markOpenLabel : markDoneLabel }}" />
+          <span class="task-title" birr:class="{ 'task-done': isDone(task.id) }">{{ taskTitle(task.id) }}</span>
+          <button class="ghost-btn" birr:on:click="removeTask(task.id)">{{ deleteLabel }}</button>
+        </div>
+      </div>
+      <div class="new-row task-new">
+        <label class="sr-only" for="task-inbox">{{ newTaskLabel }}</label>
+        <input id="task-inbox" type="text" maxlength="200" birr:on:keydown="onTaskKeydown" placeholder="{{ newTaskLabel }}" class="text-input" />
+        <button class="primary-btn" birr:on:click="onTaskClick">{{ addLabel }}</button>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import {
+  addProject,
+  addTask,
+  deleteProject,
+  deleteTask,
+  pm,
+  setProjectStatus,
+  toggleTask
+} from './pm-store';
+import { t } from '../../i18n';
+
+export default {
+  name: 'Pm',
+  setup() {
+    const newProjectName = signal('');
+
+    const title = computed(() => t('nav.projects'));
+    const newProjectLabel = computed(() => t('pm.projectName'));
+    const newTaskLabel = computed(() => t('pm.newTask'));
+    const addLabel = computed(() => t('pm.add'));
+    const noProjectsLabel = computed(() => t('pm.noProjects'));
+    const inboxLabel = computed(() => t('pm.inbox'));
+    const tasksLabel = computed(() => t('pm.tasks'));
+    const deleteLabel = computed(() => t('pm.delete'));
+    const markDoneLabel = computed(() => t('pm.markDone'));
+    const markOpenLabel = computed(() => t('pm.markOpen'));
+
+    const statusOptions = computed(() => [
+      { id: 'active', label: t('pm.status.active') },
+      { id: 'paused', label: t('pm.status.paused') },
+      { id: 'done', label: t('pm.status.done') }
+    ]);
+
+    const noProjects = computed(() => pm.value.projects.length === 0);
+
+    const projectCards = computed(() =>
+      pm.value.projects.map((p) => ({
+        id: p.id,
+        name: p.name,
+        status: p.status,
+        statusClass: p.status === 'done' ? 'project-done' : '',
+        open: pm.value.tasks.filter((t) => t.projectId === p.id && !t.done).length
+      }))
+    );
+
+    const inboxItems = computed(() => pm.value.tasks.filter((t) => t.projectId === ''));
+    const inboxCount = computed(() => inboxItems.value.filter((t) => !t.done).length);
+
+    /* Reactive per-task reads: keyed-list rows keep their DOM, so every cell
+       must track the store itself (BIRRSTACK_IMPROVEMENTS 13). */
+    function projectTasks(projectId) {
+      return pm.value.tasks.filter((t) => t.projectId === projectId);
+    }
+
+    function isDone(id) {
+      const task = pm.value.tasks.find((t) => t.id === id);
+      return task ? task.done : false;
+    }
+
+    function taskTitle(id) {
+      const task = pm.value.tasks.find((t) => t.id === id);
+      return task ? task.title : '';
+    }
+
+    function onNewProjectInput(e) {
+      newProjectName.value = e.target.value;
+    }
+
+    function createProject() {
+      const created = addProject(newProjectName.value);
+      if (created !== null) {
+        newProjectName.value = '';
+        const input = document.getElementById('pm-project-name');
+        if (input) input.value = '';
+      }
+    }
+
+    function onNewProjectKey(e) {
+      if (e.key === 'Enter') createProject();
+    }
+
+    function createTaskFor(projectId, input) {
+      if (!input) return;
+      const created = addTask(input.value, projectId);
+      if (created !== null) input.value = '';
+    }
+
+    /* Whole-attribute id helper (mixed literal+{{ }} passes through verbatim,
+       BIRRSTACK_IMPROVEMENTS 12). */
+    function projectIdFor(projectId) {
+      return projectId === '' ? 'task-inbox' : 'task-' + projectId;
+    }
+
+    /* One bare keydown handler; the element id carries the project id
+       (the compiler passes the event to bare handlers only). */
+    function onTaskKeydown(e) {
+      if (e.key !== 'Enter') return;
+      const id = String(e.target.id ?? '');
+      const projectId = id === 'task-inbox' ? '' : id.replace('task-', '');
+      createTaskFor(projectId, e.target);
+    }
+
+    function setStatusFor(id, status) {
+      setProjectStatus(id, status);
+    }
+
+    /* Bare click handler: the sibling input lives in the same .task-new row. */
+    function onTaskClick(e) {
+      const row = e.target.closest('.task-new');
+      const input = row ? row.querySelector('input') : null;
+      const id = input ? String(input.id ?? '') : '';
+      const projectId = id === 'task-inbox' ? '' : id.replace('task-', '');
+      createTaskFor(projectId, input);
+    }
+
+    function removeProject(id) {
+      deleteProject(id);
+    }
+
+    function removeTask(id) {
+      deleteTask(id);
+    }
+
+    return {
+      title, newProjectLabel, newTaskLabel, addLabel, noProjectsLabel, inboxLabel,
+      tasksLabel, deleteLabel, markDoneLabel, markOpenLabel,
+      newProjectName, statusOptions, noProjects, projectCards, inboxItems, inboxCount,
+      projectTasks, isDone, taskTitle,
+      onNewProjectInput, createProject, onNewProjectKey,
+      projectIdFor, createTaskFor, onTaskKeydown, onTaskClick, setStatusFor,
+      setProjectStatus, removeProject, toggleTask, removeTask
+    };
+  }
+};
+</script>
+
+<style scoped>
+.pm {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.new-row {
+  margin-top: var(--sp-4);
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.text-input {
+  flex: 1;
+  height: 40px;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-secondary);
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.primary-btn {
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #ffffff;
+  padding-inline: var(--sp-4);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.primary-btn:hover {
+  background: var(--accent-strong);
+}
+
+.ghost-btn {
+  border: 1px solid var(--border-1);
+  background: none;
+  color: var(--text-3);
+  border-radius: var(--radius-control);
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-caption);
+  transition: color var(--dur-state) var(--ease-standard);
+}
+
+.ghost-btn:hover {
+  color: var(--text-1);
+}
+
+.ghost-btn.danger:hover {
+  color: var(--danger);
+}
+
+.empty-note {
+  margin: var(--sp-4) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-3);
+}
+
+.projects {
+  margin-top: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.project-card {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+}
+
+.project-done {
+  opacity: 0.75;
+}
+
+.project-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.project-name {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.project-count {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.status-row {
+  margin-top: var(--sp-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.status-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-caption);
+}
+
+.status-btn-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-row .ghost-btn {
+  margin-inline-start: auto;
+}
+
+.task-list {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.task-check {
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.task-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+
+.task-done {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+
+.task-new {
+  margin-top: var(--sp-3);
+}
+
+.inbox {
+  margin-top: var(--sp-6);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>

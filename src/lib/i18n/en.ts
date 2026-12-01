@@ -154,7 +154,31 @@ export const en = {
   'khatm.anchorNewWindow': 'New window',
   'khatm.anchorAppLaunch': 'App launch',
   'khatm.anchorPages': 'Pages',
-  'khatm.hijriDay': 'Hijri day'
+  'khatm.hijriDay': 'Hijri day',
+
+  'pm.newProject': 'New project',
+  'pm.projectName': 'Project name',
+  'pm.add': 'Add',
+  'pm.inbox': 'Inbox (no project)',
+  'pm.newTask': 'New task',
+  'pm.noProjects': 'No projects yet. Add one above to begin.',
+  'pm.tasks': 'tasks',
+  'pm.status.active': 'Active',
+  'pm.status.paused': 'Paused',
+  'pm.status.done': 'Done',
+  'pm.delete': 'Delete',
+  'pm.markDone': 'Mark done',
+  'pm.markOpen': 'Mark open',
+
+  'notes.newNote': 'New note',
+  'notes.title': 'Title',
+  'notes.body': 'Note text',
+  'notes.search': 'Search notes',
+  'notes.save': 'Save',
+  'notes.delete': 'Delete',
+  'notes.noNotes': 'No notes yet. Create one to begin.',
+  'notes.edited': 'Edited',
+  'notes.searchEmpty': 'No notes match the search.'
 } as const;
 
 export type TranslationKey = keyof typeof en;

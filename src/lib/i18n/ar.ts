@@ -154,5 +154,29 @@ export const ar: Record<TranslationKey, string> = {
   'khatm.anchorNewWindow': 'نافذة جديدة',
   'khatm.anchorAppLaunch': 'تشغيل التطبيق',
   'khatm.anchorPages': 'صفحات',
-  'khatm.hijriDay': 'اليوم الهجري'
+  'khatm.hijriDay': 'اليوم الهجري',
+
+  'pm.newProject': 'مشروع جديد',
+  'pm.projectName': 'اسم المشروع',
+  'pm.add': 'إضافة',
+  'pm.inbox': 'الصندوق (بلا مشروع)',
+  'pm.newTask': 'مهمة جديدة',
+  'pm.noProjects': 'لا مشاريع بعد. أضف واحدًا فوق للبدء.',
+  'pm.tasks': 'مهام',
+  'pm.status.active': 'نشط',
+  'pm.status.paused': 'متوقف',
+  'pm.status.done': 'منجز',
+  'pm.delete': 'حذف',
+  'pm.markDone': 'تحديد كمنجزة',
+  'pm.markOpen': 'إعادة فتح',
+
+  'notes.newNote': 'ملاحظة جديدة',
+  'notes.title': 'العنوان',
+  'notes.body': 'نص الملاحظة',
+  'notes.search': 'البحث في الملاحظات',
+  'notes.save': 'حفظ',
+  'notes.delete': 'حذف',
+  'notes.noNotes': 'لا ملاحظات بعد. أنشئ واحدة للبدء.',
+  'notes.edited': 'عُدّلت',
+  'notes.searchEmpty': 'لا ملاحظات تطابق البحث.'
 };

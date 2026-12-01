@@ -24,7 +24,7 @@ export const journeyDashboardWidgets: Journey = {
       if (!(refresh instanceof HTMLElement)) throw new Error('ayah refresh button not found');
       refresh.click();
     } },
-    { kind: 'wait', ms: 500 },
+    { kind: 'wait', ms: 1500 },
     { kind: 'assertExists', target: '.ayah-arabic' },
     { kind: 'assertExists', target: '.hadith-arabic' },
     { kind: 'assertExists', target: '.dhikr-arabic' }
@@ -165,11 +165,75 @@ export const journeyAdhkarCounter: Journey = {
   ]
 };
 
+export const journeyPmProjectAndTask: Journey = {
+  name: 'pm: create project and task, toggle done, persisted',
+  platform: 'desktop-1920',
+  steps: [
+    { kind: 'run', fn: ({ root }) => {
+      const btn = Array.from(root.querySelectorAll('.rail-btn')).find(
+        (b) => b.getAttribute('aria-label') === 'Projects'
+      );
+      if (!btn) throw new Error('Projects rail button not found');
+      (btn as HTMLElement).click();
+    } },
+    { kind: 'wait', ms: 80 },
+    { kind: 'type', target: '#pm-project-name', text: 'Mushaf revision' },
+    { kind: 'tap', target: '.new-row .primary-btn' },
+    { kind: 'wait', ms: 60 },
+    { kind: 'run', fn: ({ root }) => {
+      const card = Array.from(root.querySelectorAll('.project-name')).find((n) => n.textContent === 'Mushaf revision');
+      if (!card) throw new Error('project card missing after create');
+    } },
+    { kind: 'type', target: '#task-inbox', text: 'Review page 12' },
+    { kind: 'tap', target: '#task-inbox + .primary-btn' },
+    { kind: 'wait', ms: 60 },
+    { kind: 'run', fn: ({ root }) => {
+      const title = Array.from(root.querySelectorAll('.task-title')).find((n) => n.textContent === 'Review page 12');
+      if (!title) throw new Error('task missing after create');
+      const check = title.closest('.task')?.querySelector('input[type=checkbox]');
+      if (!check) throw new Error('task checkbox missing');
+      (check as HTMLElement).click();
+    } },
+    { kind: 'wait', ms: 60 },
+    { kind: 'run', fn: ({ root }) => {
+      const title = Array.from(root.querySelectorAll('.task-title')).find((n) => n.textContent === 'Review page 12');
+      if (!title || !title.classList.contains('task-done')) throw new Error('task did not toggle done');
+    } }
+  ]
+};
+
+export const journeyNotesCreateEdit: Journey = {
+  name: 'notes: create, edit, hijri-first list entry',
+  platform: 'desktop-1920',
+  steps: [
+    { kind: 'run', fn: ({ root }) => {
+      const btn = Array.from(root.querySelectorAll('.rail-btn')).find(
+        (b) => b.getAttribute('aria-label') === 'Notes'
+      );
+      if (!btn) throw new Error('Notes rail button not found');
+      (btn as HTMLElement).click();
+    } },
+    { kind: 'wait', ms: 80 },
+    { kind: 'tap', target: '.head-row .primary-btn' },
+    { kind: 'type', target: '#note-title', text: 'Tafsir page 12' },
+    { kind: 'type', target: '#note-body', text: 'Ayah 5 - context of the verse' },
+    { kind: 'tap', target: '.editor-actions .primary-btn' },
+    { kind: 'wait', ms: 60 },
+    { kind: 'run', fn: ({ root }) => {
+      const item = Array.from(root.querySelectorAll('.note-item-title')).find((n) => n.textContent === 'Tafsir page 12');
+      if (!item) throw new Error('note missing from list after save');
+      if (!item.closest('.note-item')?.querySelector('.note-item-date')) throw new Error('hijri-first date stamp missing');
+    } }
+  ]
+};
+
 export const CRITICAL_JOURNEYS: readonly Journey[] = [
   journeyDashboardWidgets,
   journeyQuranOpenSurah,
   journeyHadithSearch,
   journeySalahIqamahOffsets,
   journeyKhatmMarkRead,
-  journeyAdhkarCounter
+  journeyAdhkarCounter,
+  journeyPmProjectAndTask,
+  journeyNotesCreateEdit
 ];

@@ -1,0 +1,372 @@
+<template>
+  <div class="notes">
+    <div class="head-row">
+      <h1 class="page-title">{{ title }}</h1>
+      <button class="primary-btn" birr:on:click="startNewNote">{{ newLabel }}</button>
+    </div>
+
+    <div class="search-row">
+      <label class="sr-only" for="notes-search">{{ searchLabel }}</label>
+      <input id="notes-search" type="search" birr:model="query" placeholder="{{ searchLabel }}" class="search-input" />
+    </div>
+
+    <div class="layout">
+      <aside class="list" aria-label="{{ searchLabel }}">
+        <p birr:if="noNotesAtAll" class="empty-note">{{ emptyLabel }}</p>
+        <p birr:if="!noNotesAtAll && filteredCount === 0" class="empty-note">{{ searchEmptyLabel }}</p>
+        <button
+          birr:for="item in listItems"
+          birr:key="item.id"
+          class="note-item {{ item.id === selectedId ? 'note-item-on' : '' }}"
+          birr:on:click="selectNote(item.id)"
+        >
+          <span class="note-item-title">{{ item.title }}</span>
+          <span class="note-item-preview">{{ item.preview }}</span>
+          <span class="note-item-date">{{ item.dateText }}</span>
+        </button>
+      </aside>
+
+      <section birr:if="editorOpen" class="editor">
+        <label class="editor-label" for="note-title">{{ titleLabel }}</label>
+        <input id="note-title" type="text" maxlength="140" birr:model="draftTitle" class="title-input" />
+
+        <label class="editor-label" for="note-body">{{ bodyLabel }}</label>
+        <textarea id="note-body" rows="14" birr:model="draftBody" class="body-input"></textarea>
+
+        <div class="editor-actions">
+          <button class="primary-btn" birr:on:click="saveNote">{{ saveLabel }}</button>
+          <button birr:if="selectedId" class="ghost-btn" birr:on:click="deleteSelected">{{ deleteLabel }}</button>
+          <span birr:if="savedFlash" class="saved-flash" aria-live="polite">{{ savedLabel }}</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { createNote, deleteNote, findNote, notes, updateNote } from './notes-store';
+import { notePreview, searchNotes } from './notes-schema';
+import { toHijri, formatHijri } from '../../islamic/hijri';
+import { locale, t } from '../../i18n';
+
+const SAVED_FLASH_MS = 1600;
+
+export default {
+  name: 'Notes',
+  setup(ctx) {
+    const query = signal('');
+    const selectedId = signal(null);
+    const draftTitle = signal('');
+    const draftBody = signal('');
+    const savedFlash = signal(false);
+
+    const title = computed(() => t('nav.notes'));
+    const newLabel = computed(() => t('notes.newNote'));
+    const searchLabel = computed(() => t('notes.search'));
+    const emptyLabel = computed(() => t('notes.noNotes'));
+    const searchEmptyLabel = computed(() => t('notes.searchEmpty'));
+    const titleLabel = computed(() => t('notes.title'));
+    const bodyLabel = computed(() => t('notes.body'));
+    const saveLabel = computed(() => t('notes.save'));
+    const deleteLabel = computed(() => t('notes.delete'));
+
+    const noNotesAtAll = computed(() => notes.value.notes.length === 0);
+
+    const filtered = computed(() => searchNotes(notes.value.notes, query.value));
+    const filteredCount = computed(() => filtered.value.length);
+
+    const listItems = computed(() =>
+      filtered.value.map((n) => ({
+        id: n.id,
+        title: n.title,
+        preview: notePreview(n.body),
+        dateText: t('notes.edited') + ' ' + formatStamp(n.updatedAt)
+      }))
+    );
+
+    const editorOpen = computed(() => selectedId.value !== null || draftNew.value);
+    const savedLabel = computed(() => t('notes.save'));
+
+    const draftNew = signal(false);
+    let flashTimer = null;
+
+    /* Hijri-first date stamp (UI/UX standard Section 10) with a local time. */
+    function formatStamp(ts) {
+      const d = new Date(ts);
+      const hijri = formatHijri(toHijri(d, locale()), locale());
+      return hijri + ' - ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function selectNote(id) {
+      const note = findNote(id);
+      if (!note) return;
+      selectedId.value = id;
+      draftNew.value = false;
+      draftTitle.value = note.title;
+      draftBody.value = note.body;
+    }
+
+    function startNewNote() {
+      selectedId.value = null;
+      draftNew.value = true;
+      draftTitle.value = '';
+      draftBody.value = '';
+    }
+
+    function saveNote() {
+      const noteTitle = draftTitle.value;
+      const noteBody = draftBody.value;
+      if (selectedId.value !== null) {
+        updateNote(selectedId.value, noteTitle, noteBody);
+      } else {
+        const created = createNote(noteTitle, noteBody);
+        if (created !== null) {
+          selectedId.value = created.id;
+          draftNew.value = false;
+        }
+      }
+      savedFlash.value = true;
+      if (flashTimer !== null) clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => {
+        savedFlash.value = false;
+      }, SAVED_FLASH_MS);
+    }
+
+    function deleteSelected() {
+      if (selectedId.value === null) return;
+      deleteNote(selectedId.value);
+      selectedId.value = null;
+      draftNew.value = false;
+      draftTitle.value = '';
+      draftBody.value = '';
+    }
+
+    onMount(ctx, () => {
+      return () => {
+        if (flashTimer !== null) clearTimeout(flashTimer);
+      };
+    });
+
+    return {
+      title, newLabel, searchLabel, emptyLabel, searchEmptyLabel,
+      titleLabel, bodyLabel, saveLabel, deleteLabel,
+      query, selectedId, draftTitle, draftBody, savedFlash, draftNew,
+      noNotesAtAll, filteredCount, listItems, editorOpen, savedLabel,
+      selectNote, startNewNote, saveNote, deleteSelected
+    };
+  }
+};
+</script>
+
+<style scoped>
+.notes {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.primary-btn {
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #ffffff;
+  padding-inline: var(--sp-4);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.primary-btn:hover {
+  background: var(--accent-strong);
+}
+
+.search-row {
+  margin-top: var(--sp-4);
+}
+
+.search-input {
+  height: 40px;
+  width: 100%;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-secondary);
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.layout {
+  margin-top: var(--sp-4);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-4);
+}
+
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: 280px 1fr;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.note-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-control);
+  padding: var(--sp-3);
+  text-align: start;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.note-item:hover {
+  background: var(--surface-2);
+}
+
+.note-item-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.note-item-title {
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.note-item-preview {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.note-item-date {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.empty-note {
+  margin: 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-3);
+}
+
+.editor {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.editor-label {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.title-input {
+  height: 40px;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-secondary);
+}
+
+.body-input {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding: var(--sp-3);
+  font-size: var(--fs-secondary);
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 280px;
+  font-family: var(--font-sans);
+}
+
+.title-input:focus,
+.body-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.editor-actions {
+  margin-top: var(--sp-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.ghost-btn {
+  border: 1px solid var(--border-1);
+  background: none;
+  color: var(--text-3);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+  transition: color var(--dur-state) var(--ease-standard);
+}
+
+.ghost-btn:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.saved-flash {
+  font-size: var(--fs-caption);
+  color: var(--accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>

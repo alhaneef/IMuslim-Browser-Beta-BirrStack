@@ -4,7 +4,7 @@
       <div class="brand-mark" aria-label="{{ appLabel }}">IM</div>
 
       <button
-        class="rail-btn {{ isDashboard ? 'rail-btn-active' : '' }}"
+        class="rail-btn" birr:class="{ 'rail-btn-active': isDashboard }"
         birr:on:click="goDashboard"
         aria-current="{{ isDashboard ? 'page' : 'false' }}"
         aria-label="{{ dashLabel }}"
@@ -16,7 +16,7 @@
       </button>
 
       <button
-        class="rail-btn {{ isQuran ? 'rail-btn-active' : '' }}"
+        class="rail-btn" birr:class="{ 'rail-btn-active': isQuran }"
         birr:on:click="goQuran"
         aria-current="{{ isQuran ? 'page' : 'false' }}"
         aria-label="{{ quranLabel }}"
@@ -28,7 +28,7 @@
       </button>
 
       <button
-        class="rail-btn {{ isHadith ? 'rail-btn-active' : '' }}"
+        class="rail-btn" birr:class="{ 'rail-btn-active': isHadith }"
         birr:on:click="goHadith"
         aria-current="{{ isHadith ? 'page' : 'false' }}"
         aria-label="{{ hadithLabel }}"
@@ -40,7 +40,7 @@
       </button>
 
       <button
-        class="rail-btn {{ isSalah ? 'rail-btn-active' : '' }}"
+        class="rail-btn" birr:class="{ 'rail-btn-active': isSalah }"
         birr:on:click="goSalah"
         aria-current="{{ isSalah ? 'page' : 'false' }}"
         aria-label="{{ salahLabel }}"
@@ -52,7 +52,7 @@
       </button>
 
       <button
-        class="rail-btn {{ isKhatm ? 'rail-btn-active' : '' }}"
+        class="rail-btn" birr:class="{ 'rail-btn-active': isKhatm }"
         birr:on:click="goKhatm"
         aria-current="{{ isKhatm ? 'page' : 'false' }}"
         aria-label="{{ khatmLabel }}"
@@ -64,7 +64,7 @@
       </button>
 
       <button
-        class="rail-btn {{ isAdhkar ? 'rail-btn-active' : '' }}"
+        class="rail-btn" birr:class="{ 'rail-btn-active': isAdhkar }"
         birr:on:click="goAdhkar"
         aria-current="{{ isAdhkar ? 'page' : 'false' }}"
         aria-label="{{ adhkarLabel }}"
@@ -72,6 +72,30 @@
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3.75c-2.6 0-4.75 2.15-4.75 4.75 0 2.1 1.4 3.9 3.3 4.5l-1.05 6.25h5l-1.05-6.25a4.76 4.76 0 0 0 3.3-4.5c0-2.6-2.15-4.75-4.75-4.75Z"/><path d="M9.5 21.5h5"/>
+        </svg>
+      </button>
+
+      <button
+        class="rail-btn" birr:class="{ 'rail-btn-active': isProjects }"
+        birr:on:click="goProjects"
+        aria-current="{{ isProjects ? 'page' : 'false' }}"
+        aria-label="{{ projectsLabel }}"
+        title="{{ projectsLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 6.5h17"/><path d="M3.5 12h17"/><path d="M3.5 17.5h11"/><circle cx="18" cy="17.5" r="2.5"/>
+        </svg>
+      </button>
+
+      <button
+        class="rail-btn" birr:class="{ 'rail-btn-active': isNotes }"
+        birr:on:click="goNotes"
+        aria-current="{{ isNotes ? 'page' : 'false' }}"
+        aria-label="{{ notesLabel }}"
+        title="{{ notesLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h12a1.5 1.5 0 0 1 1.5 1.5v14L15 16H6a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 6 3.75Z"/><path d="M8.5 8h7"/><path d="M8.5 11.5h5"/>
         </svg>
       </button>
 
@@ -125,6 +149,12 @@
       <div birr:if="isAdhkar" class="outlet">
         <Adhkar />
       </div>
+      <div birr:if="isProjects" class="outlet">
+        <Pm />
+      </div>
+      <div birr:if="isNotes" class="outlet">
+        <Notes />
+      </div>
     </main>
 
     <SalahMode />
@@ -142,6 +172,8 @@ import Salah from './lib/apps/salah/Salah.birr';
 import Khatm from './lib/apps/khatm/Khatm.birr';
 import SalahMode from './lib/apps/salah/SalahMode.birr';
 import Adhkar from './lib/apps/adhkar/Adhkar.birr';
+import Pm from './lib/apps/pm/Pm.birr';
+import Notes from './lib/apps/notes/Notes.birr';
 import ReminderModal from './lib/apps/adhkar/ReminderModal.birr';
 import { startReminders } from './lib/apps/adhkar/reminder';
 import Toaster from './lib/ui/Toaster.birr';
@@ -167,6 +199,8 @@ export default {
     const isSalah = computed(() => route.value === 'salah');
     const isKhatm = computed(() => route.value === 'khatm');
     const isAdhkar = computed(() => route.value === 'adhkar');
+    const isProjects = computed(() => route.value === 'projects');
+    const isNotes = computed(() => route.value === 'notes');
 
     const localeCode = computed(() => locale());
     const dirValue = computed(() => dir.value);
@@ -177,6 +211,8 @@ export default {
     const salahLabel = computed(() => t('nav.salah'));
     const khatmLabel = computed(() => t('nav.khatm'));
     const adhkarLabel = computed(() => t('nav.adhkar'));
+    const projectsLabel = computed(() => t('nav.projects'));
+    const notesLabel = computed(() => t('nav.notes'));
     const localeAria = computed(() => t('settings.language'));
 
     function goQuran() {
@@ -197,6 +233,14 @@ export default {
 
     function goAdhkar() {
       navigate('adhkar');
+    }
+
+    function goProjects() {
+      navigate('projects');
+    }
+
+    function goNotes() {
+      navigate('notes');
     }
 
     /* Periodic adhkar reminders for the app lifetime (SPEC 8.3). */
@@ -227,10 +271,10 @@ export default {
     }
 
     return {
-      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, localeCode, dirValue, appLabel, dashLabel,
+      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, isProjects, isNotes, localeCode, dirValue, appLabel, dashLabel,
       quranLabel, hadithLabel, salahLabel, khatmLabel, localeAria,
       isLight, isDarkTheme, isSystem, themeAria, themeLabel, themeBtnLabel,
-      adhkarLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, cycleTheme, cycleLocale
+      adhkarLabel, projectsLabel, notesLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, goProjects, goNotes, cycleTheme, cycleLocale
     };
   }
 };

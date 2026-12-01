@@ -95,5 +95,16 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Harness: new journey (chapter open, counter increment to 1/N, store persistence) — all six journeys green.
 - Gates: vitest 162/162 green, tsc clean, build green (154.40 kB raw / 38.06 kB gzip with six apps).
 - Live battle test: 132 chapters render, first chapter "أذكار الصباح والمساء", counter tap shows 1/1 and persists in the versioned envelope, three channel buttons reflect the store, recitation section shows the honest Arabic "pack not installed" state.
+- Commit `9083de1` pushed and verified by hash.
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M9: project management and rich notes
+
+- PM suite (new production code): `pm-schema.ts` (validated, size-capped, sanitized user text; 7 unit tests), `pm-store.ts` (signals with project status lifecycle, task toggle/delete, project delete cascading tasks), `Pm.birr` (project cards with status control, per-project task lists, inbox for tasks without a project, keyboard submit; every dynamic cell reads the store reactively per the keyed-list workaround).
+- Notes suite (new production code): `notes-schema.ts` (validated, caps 500 notes / 140-char titles / 50k-char bodies, multi-term search, first-line preview; 8 unit tests), `notes-store.ts` (signals create/update/delete with updatedAt ordering), `Notes.birr` (two-pane list + editor, search filter, saved flash, Hijri-first "edited" stamps per the binding date standard — verified rendering "عُدّلت 21 جمادى الآخرة 1448 هـ").
+- Shell: Projects and Notes nav items, routes, outlets; the rail's active-item highlight was found silently broken since M4 (mixed-literal class attributes pass through verbatim) and is now fixed across all nav buttons with the object-literal `birr:class` form.
+- Harness: two new journeys (PM create project + task + toggle done; Notes create + save + hijri-first list entry) — all eight journeys green.
+- Harness-caught defects fixed: a template/state key mismatch (`projectNameLabel`) that compiled into a ReferenceError, a missing `onMount` import in Notes, and the notes-schema validation-order type error.
+- Gates: vitest 175/175 green, tsc clean, build green (183.50 kB raw / 43.94 kB gzip with eight apps).
+- Live battle test: project "Quran memorization" created with its three status controls; a note created, saved, and listed with the Hijri-first Arabic date stamp.
 
 Astaghfirullaaha wa atoobu ilayh.
