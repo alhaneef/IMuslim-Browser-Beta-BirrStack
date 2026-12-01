@@ -55,6 +55,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+      - name: Frontend dist for the tauri context
+        run: npm run build
       - name: Native core unit tests
         working-directory: src-tauri
         run: cargo test --lib
