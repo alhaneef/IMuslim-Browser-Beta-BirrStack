@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --host --port 4173",
     "check": "tsc --noEmit",
+    "tauri": "tauri",
     "test": "vitest run",
     "test:watch": "vitest"
   },
