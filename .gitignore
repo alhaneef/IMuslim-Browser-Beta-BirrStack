@@ -2,17 +2,11 @@
 node_modules/
 .pnpm-store/
 
-# Build outputs
+# Build outputs (intermediates only — the release/ folder tracks the final
+# consumable executables per SPEC 17.3 and the owner's standing directive)
 dist/
 src-tauri/target/
 src-tauri/gen/
-release/*.exe
-release/*.apk
-release/*.dmg
-release/*.AppImage
-release/*.ipa
-release/*.zip
-release/*.sha256
 
 # Environment and secrets
 .env
