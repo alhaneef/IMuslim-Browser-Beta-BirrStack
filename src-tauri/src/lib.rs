@@ -146,14 +146,18 @@ fn secure_delete(key: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            // A second launch focuses the existing window (SPEC 5.7).
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.set_focus();
-            }
-        }))
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init());
+    // Single-instance is desktop-only: the plugin crate does not compile on
+    // Android/iOS (dependency is target-gated in Cargo.toml).
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        // A second launch focuses the existing window (SPEC 5.7).
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.set_focus();
+        }
+    }));
+    builder
         .invoke_handler(tauri::generate_handler![
             session_save,
             session_load,

@@ -11,10 +11,14 @@ tauri-build = { version = "2.7", features = [] }
 [dependencies]
 tauri = { version = "2.13", features = [] }
 tauri-plugin-notification = "2.8"
-tauri-plugin-single-instance = "2.5"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 keyring = "4.2"
+
+# Single-instance is a desktop-only plugin; on Android/iOS targets the crate
+# must not compile at all (its init function does not exist there).
+[target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
+tauri-plugin-single-instance = "2.5"
 
 [lib]
 name = "imuslim_browser_lib"
