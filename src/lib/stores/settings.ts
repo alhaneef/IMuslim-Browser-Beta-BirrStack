@@ -9,6 +9,7 @@ import { computed, signal } from 'birrstack-core';
 import { loadStore, saveStore } from '../core/storage';
 import {
   needsOnboarding,
+  PERMISSION_KINDS,
   normalizeSettings,
   SETTINGS_DEFAULTS,
   type Locale,
@@ -20,6 +21,7 @@ import {
 
 export type { Locale, PermissionKind, PermissionState, Settings, ThemeMode };
 export { needsOnboarding };
+export { PERMISSION_KINDS };
 
 const SETTINGS_KEY = 'imuslim.settings';
 const SETTINGS_SCHEMA_VERSION = 1;

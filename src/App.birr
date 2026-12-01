@@ -284,7 +284,7 @@ import { settings, setTheme, setLocale, needsOnboarding } from './lib/stores/set
 import { dir, locale, t } from './lib/i18n';
 import { session, createTab, navigateTab } from './lib/core/tabs-store';
 import { addTask } from './lib/apps/pm/pm-store';
-import { createNote } from './lib/apps/notes/notes-store';
+import { createClipNote } from './lib/apps/notes/notes-store';
 import { getShellBridge } from './lib/bridge/shell-bridge';
 
 installKhatmAnchors();
@@ -373,7 +373,7 @@ export default {
     function saveAsNote() {
       const tab = remoteTab.value;
       if (!tab) return;
-      createNote(tab.title.slice(0, 120), tab.target);
+      createClipNote(tab.title.slice(0, 140), '', tab.target);
       flashRemoteFeedback(t('chrome.savedNote'));
     }
 

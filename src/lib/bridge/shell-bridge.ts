@@ -17,7 +17,7 @@ export interface PageClip {
 
 export interface ShellBridge {
   /** Which shell is hosting the app right now. */
-  readonly name: 'electron' | 'geckoview' | 'web';
+  readonly name: 'electron' | 'android' | 'web';
   /** Load a URL in the engine surface (native shells; web-alpha no-op). */
   navigate(url: string): void;
   canGoBack(): boolean;
@@ -39,7 +39,7 @@ export interface ShellBridge {
 
 /** The shape both shells inject as window.imuslimShell. */
 export interface InjectedShell {
-  readonly shellName: 'electron' | 'geckoview';
+  readonly shellName: 'electron' | 'android';
   navigate?(url: string): void;
   canGoBack?(): boolean;
   canGoForward?(): boolean;
@@ -56,7 +56,7 @@ export interface InjectedShell {
 function isInjectedShell(value: unknown): value is InjectedShell {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
-  return v['shellName'] === 'electron' || v['shellName'] === 'geckoview';
+  return v['shellName'] === 'electron' || v['shellName'] === 'android';
 }
 
 type WindowLike = { imuslimShell?: unknown; open?(url: string, target?: string): unknown };

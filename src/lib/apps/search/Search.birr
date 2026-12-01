@@ -23,10 +23,18 @@
 
     <section birr:if="results && results.length > 0" class="results" aria-label="{{ resultsLabel }}">
       <article birr:for="result in results" birr:key="result.url" class="result-card">
+        <div class="result-top">
+          <span class="result-host" dir="ltr">{{ hostOf(result.url) }}</span>
+          <span birr:if="isSaved(result.url)" class="result-saved">{{ savedChipLabel }}</span>
+        </div>
         <a class="result-title" href="{{ result.url }}" target="_blank" rel="noopener noreferrer">{{ result.title }}</a>
         <p class="result-url" dir="ltr">{{ result.url }}</p>
         <p class="result-snippet">{{ result.snippet }}</p>
         <p class="result-meta">{{ result.source }} - {{ scoreLabel }} {{ result.score }}</p>
+        <div class="result-actions">
+          <button class="save-btn" birr:on:click="saveAsTask(result)">{{ saveTaskLabel }}</button>
+          <button class="save-btn" birr:on:click="saveAsRef(result)">{{ saveRefLabel }}</button>
+        </div>
       </article>
     </section>
 
@@ -40,6 +48,8 @@ import { onMount } from 'birrstack-core';
 import { runSearch } from './search-engine';
 import { resolveInstantRef } from './dataset-lookup';
 import { t } from '../../i18n';
+import { addReference, addTask } from '../pm/pm-store';
+import { pushToast } from '../../ui/toasts';
 
 const HANDOFF_KEY = 'imuslim.searchQuery';
 
@@ -108,6 +118,44 @@ export default {
       void run();
     }
 
+    /* Browser integration (SPEC-PM §3.4): every result can land in the PM
+       system as a task or a project reference, locally and honestly. */
+    const savedUrls = signal([]);
+
+    const saveTaskLabel = computed(() => t('search.saveTask'));
+    const saveRefLabel = computed(() => t('search.saveRef'));
+    const savedChipLabel = computed(() => t('search.saved'));
+
+    function hostOf(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return url.slice(0, 40);
+      }
+    }
+
+    function isSaved(url) {
+      return savedUrls.value.indexOf(url) !== -1;
+    }
+
+    function saveAsTask(result) {
+      if (isSaved(result.url)) return;
+      const created = addTask((result.title + ' — ' + result.url).slice(0, 200));
+      if (created !== null) {
+        savedUrls.value = [...savedUrls.value, result.url];
+        pushToast(t('search.saveTask'), t('chrome.savedTask'));
+      }
+    }
+
+    function saveAsRef(result) {
+      if (isSaved(result.url)) return;
+      const created = addReference('', result.url, result.title.slice(0, 140), result.snippet.slice(0, 300));
+      if (created !== null) {
+        savedUrls.value = [...savedUrls.value, result.url];
+        pushToast(t('search.saveRef'), t('search.saved'));
+      }
+    }
+
     onMount(ctx, () => {
       // Omnibox handoff: a non-URL query lands here through sessionStorage.
       try {
@@ -126,7 +174,8 @@ export default {
       title, queryPlaceholder, instantLabel, resultsLabel, scoreLabel,
       searchingLabel, emptyLabel, noResultsLabel, searchAgainLabel,
       query, response, searching, hasInstant, instantAnswers, results, healthText,
-      rerun, onQuerySubmit
+      rerun, onQuerySubmit,
+      hostOf, isSaved, saveAsTask, saveAsRef, saveTaskLabel, saveRefLabel, savedChipLabel
     };
   }
 };
@@ -260,5 +309,49 @@ export default {
   margin: var(--sp-2) 0 0 0;
   font-size: var(--fs-caption);
   color: var(--text-3);
+}
+
+.result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.result-host {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 1px 10px;
+}
+
+.result-saved {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.result-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.save-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  transition: color var(--dur-state) var(--ease-standard), border-color var(--dur-state) var(--ease-standard);
+}
+
+.save-btn:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
 }
 </style>

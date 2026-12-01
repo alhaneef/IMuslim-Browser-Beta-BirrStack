@@ -23,6 +23,17 @@
     </section>
 
     <section class="card">
+      <h2 class="card-title">{{ permissionsTitle }}</h2>
+      <p class="desc">{{ permissionsDesc }}</p>
+      <div class="perm-row" birr:for="p in permissionRows" birr:key="p.kind">
+        <span class="perm-name">{{ p.name }}</span>
+        <span class="perm-state" birr:class="{ 'perm-granted': p.state === 'granted', 'perm-denied': p.state === 'denied' }">{{ p.stateLabel }}</span>
+        <button class="choice-btn" birr:on:click="requestPermissionFor(p.kind)">{{ p.state === 'prompt' ? allowLabel : reRequestLabel }}</button>
+      </div>
+      <p class="desc" birr:if="bridgeIsWeb">{{ nativeNote }}</p>
+    </section>
+
+    <section class="card">
       <h2 class="card-title">{{ importTitle }}</h2>
       <p class="desc">{{ importDesc }}</p>
 
@@ -52,7 +63,8 @@
 
 <script>
 import { computed, signal } from 'birrstack-core';
-import { settings, setTheme, setLocale } from '../../stores/settings';
+import { settings, setTheme, setLocale, setPermission, PERMISSION_KINDS } from '../../stores/settings';
+import { getShellBridge } from '../../bridge/shell-bridge';
 import { setLiveBudget, session } from '../../core/tabs-store';
 import { mergeBookmarks, bookmarkCount } from '../../core/bookmarks';
 import {
@@ -96,6 +108,30 @@ export default {
     const settingsState = computed(() => settings.value);
     const liveBudget = computed(() => session.value.liveBudget);
     const bookmarkCountValue = computed(() => bookmarkCount.value);
+
+    /* Permissions ledger (SPEC-BROWSER §7): live states, bridge-backed requests. */
+    const permissionsTitle = computed(() => t('permissions.title'));
+    const permissionsDesc = computed(() => t('permissions.desc'));
+    const allowLabel = computed(() => t('permissions.allow'));
+    const reRequestLabel = computed(() => t('permissions.reRequest'));
+    const nativeNote = computed(() => t('permissions.needsNative'));
+    const bridgeIsWeb = computed(() => getShellBridge().name === 'web');
+    const permissionRows = computed(() =>
+      PERMISSION_KINDS.map((kind) => {
+        const state = settings.value.permissions[kind];
+        return {
+          kind,
+          name: t('permissions.' + kind),
+          state,
+          stateLabel: t('permissions.state.' + state)
+        };
+      })
+    );
+
+    async function requestPermissionFor(kind) {
+      const answer = await getShellBridge().requestPermission(kind, t('permissions.' + kind + '.desc'));
+      setPermission(kind, answer);
+    }
 
     function setThemeChoice(id) {
       setTheme(id);
@@ -173,6 +209,8 @@ export default {
       version, aboutDescription,
       settings: settingsState, themeOptions, liveBudget, bookmarkCount: bookmarkCountValue,
       importSummary, passwordNote,
+      permissionsTitle, permissionsDesc, permissionRows, allowLabel, reRequestLabel, nativeNote, bridgeIsWeb,
+      requestPermissionFor,
       setThemeChoice, setLocaleChoice, onBudgetChange, importBookmarks, importPasswords
     };
   }
@@ -289,5 +327,36 @@ export default {
   margin: var(--sp-2) 0 0 0;
   font-size: var(--fs-caption);
   color: var(--warning);
+}
+
+.perm-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  border-top: 1px solid var(--border-1);
+  padding-block: var(--sp-2);
+}
+
+.perm-name {
+  flex: 1;
+  min-width: 160px;
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.perm-state {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.perm-granted {
+  color: var(--accent);
+}
+
+.perm-denied {
+  color: var(--danger);
 }
 </style>

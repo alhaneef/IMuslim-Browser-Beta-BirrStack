@@ -30,9 +30,9 @@ describe('detectBridge', () => {
     await expect(bridge.clipPage()).resolves.toBeNull();
   });
 
-  it('sanitizes geckoview clip data and keeps honest notification answers', async () => {
+  it('sanitizes android clip data and keeps honest notification answers', async () => {
     const shell = {
-      shellName: 'geckoview' as const,
+      shellName: 'android' as const,
       clipPage(): Promise<{ title: unknown; url: unknown; text: unknown } | null> {
         return Promise.resolve({ title: 42, url: 'https://sunnah.example', text: 'hadith text' });
       },
@@ -41,7 +41,7 @@ describe('detectBridge', () => {
       }
     };
     const bridge = detectBridge({ imuslimShell: shell });
-    expect(bridge.name).toBe('geckoview');
+    expect(bridge.name).toBe('android');
     const clip = await bridge.clipPage();
     expect(clip).toEqual({ title: '', url: 'https://sunnah.example', text: 'hadith text' });
     await expect(bridge.notify('as-salamu alaykum', 'time for Maghrib')).resolves.toBe(false);

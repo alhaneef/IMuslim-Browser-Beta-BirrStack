@@ -2,7 +2,10 @@
   <div class="notes">
     <div class="head-row">
       <h1 class="page-title">{{ title }}</h1>
-      <button class="primary-btn" birr:on:click="startNewNote">{{ newLabel }}</button>
+      <div class="head-actions">
+        <button class="ghost-btn" birr:on:click="clipTab">{{ clipLabel }}</button>
+        <button class="primary-btn" birr:on:click="startNewNote">{{ newLabel }}</button>
+      </div>
     </div>
 
     <div class="search-row">
@@ -20,7 +23,10 @@
           class="note-item {{ item.id === selectedId ? 'note-item-on' : '' }}"
           birr:on:click="selectNote(item.id)"
         >
-          <span class="note-item-title">{{ item.title }}</span>
+          <span class="note-item-title">
+            <svg birr:if="item.pinned" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ iconStar }}"/></svg>
+            {{ item.title }}
+          </span>
           <span class="note-item-preview">{{ item.preview }}</span>
           <span class="note-item-date">{{ item.dateText }}</span>
         </button>
@@ -30,11 +36,18 @@
         <label class="editor-label" for="note-title">{{ titleLabel }}</label>
         <input id="note-title" type="text" maxlength="140" birr:model="draftTitle" class="title-input" />
 
+        <label class="editor-label" for="note-tags">{{ tagsLabel }} <span class="label-hint">{{ tagsHint }}</span></label>
+        <input id="note-tags" type="text" birr:model="draftTags" class="title-input" />
+
         <label class="editor-label" for="note-body">{{ bodyLabel }}</label>
         <textarea id="note-body" rows="14" birr:model="draftBody" class="body-input"></textarea>
 
+        <p class="word-count" aria-live="polite">{{ wordsLabel }}</p>
+        <p class="note-source" birr:if="hasDraftUrl" dir="ltr">{{ draftUrl }}</p>
+
         <div class="editor-actions">
           <button class="primary-btn" birr:on:click="saveNote">{{ saveLabel }}</button>
+          <button birr:if="selectedId" class="ghost-btn" birr:on:click="pinSelected">{{ pinLabel }}</button>
           <button birr:if="selectedId" class="ghost-btn" birr:on:click="deleteSelected">{{ deleteLabel }}</button>
           <span birr:if="savedFlash" class="saved-flash" aria-live="polite">{{ savedLabel }}</span>
         </div>
@@ -46,10 +59,13 @@
 <script>
 import { computed, signal } from 'birrstack-core';
 import { onMount } from 'birrstack-core';
-import { createNote, deleteNote, findNote, notes, updateNote } from './notes-store';
-import { notePreview, searchNotes } from './notes-schema';
+import { createClipNote, createNote, deleteNote, findNote, notes, togglePin, updateNote } from './notes-store';
+import { notePreview, parseTagField, searchNotes, sortNotesForList, wordCount } from './notes-schema';
 import { toHijri, formatHijri } from '../../islamic/hijri';
 import { locale, t } from '../../i18n';
+import { getShellBridge } from '../../bridge/shell-bridge';
+import { pushToast } from '../../ui/toasts';
+import { iconPath } from '../../ui/icons';
 
 const SAVED_FLASH_MS = 1600;
 
@@ -60,7 +76,10 @@ export default {
     const selectedId = signal(null);
     const draftTitle = signal('');
     const draftBody = signal('');
+    const draftTags = signal('');
+    const draftUrl = signal('');
     const savedFlash = signal(false);
+    const iconStar = iconPath('star');
 
     const title = computed(() => t('nav.notes'));
     const newLabel = computed(() => t('notes.newNote'));
@@ -78,13 +97,24 @@ export default {
     const filteredCount = computed(() => filtered.value.length);
 
     const listItems = computed(() =>
-      filtered.value.map((n) => ({
+      sortNotesForList(filtered.value).map((n) => ({
         id: n.id,
         title: n.title,
+        pinned: n.pinned,
         preview: notePreview(n.body),
         dateText: t('notes.edited') + ' ' + formatStamp(n.updatedAt)
       }))
     );
+
+    const clipLabel = computed(() => t('notes.clip'));
+    const tagsLabel = computed(() => t('notes.tags'));
+    const tagsHint = computed(() => t('notes.tagsHint'));
+    const pinLabel = computed(() => {
+      const note = selectedId.value !== null ? findNote(selectedId.value) : null;
+      return note && note.pinned ? t('notes.unpin') : t('notes.pin');
+    });
+    const hasDraftUrl = computed(() => draftUrl.value.length > 0);
+    const wordsLabel = computed(() => t('notes.wordCount', { count: String(wordCount(draftBody.value)) }));
 
     const editorOpen = computed(() => selectedId.value !== null || draftNew.value);
     const savedLabel = computed(() => t('notes.save'));
@@ -106,6 +136,8 @@ export default {
       draftNew.value = false;
       draftTitle.value = note.title;
       draftBody.value = note.body;
+      draftTags.value = note.tags.join(', ');
+      draftUrl.value = note.url ?? '';
     }
 
     function startNewNote() {
@@ -113,18 +145,53 @@ export default {
       draftNew.value = true;
       draftTitle.value = '';
       draftBody.value = '';
+      draftTags.value = '';
+      draftUrl.value = '';
+    }
+
+    /* Browser integration: capture the engine's foreground page as a note
+       (native shells); the web alpha gets an honest refusal, since a page
+       cannot read another page (SPEC-NOTES 4). */
+    async function clipTab() {
+      const clip = await getShellBridge().clipPage();
+      if (!clip || (clip.title.length === 0 && clip.text.length === 0)) {
+        pushToast(t('notes.clip'), t('permissions.needsNative'));
+        return;
+      }
+      const created = createClipNote(clip.title || t('nav.notes'), clip.text, clip.url);
+      if (created !== null) {
+        selectedId.value = created.id;
+        draftNew.value = false;
+        draftTitle.value = created.title;
+        draftBody.value = created.body;
+        draftTags.value = '';
+        draftUrl.value = created.url ?? '';
+        pushToast(t('notes.clip'), t('chrome.savedNote'));
+      }
+    }
+
+    function pinSelected() {
+      if (selectedId.value === null) return;
+      togglePin(selectedId.value);
     }
 
     function saveNote() {
       const noteTitle = draftTitle.value;
       const noteBody = draftBody.value;
+      const tags = parseTagField(draftTags.value);
       if (selectedId.value !== null) {
-        updateNote(selectedId.value, noteTitle, noteBody);
+        updateNote(selectedId.value, noteTitle, noteBody, tags);
       } else {
-        const created = createNote(noteTitle, noteBody);
+        const created = draftUrl.value.length > 0
+          ? createClipNote(noteTitle, noteBody, draftUrl.value)
+          : createNote(noteTitle, noteBody);
         if (created !== null) {
           selectedId.value = created.id;
           draftNew.value = false;
+          if (tags.length > 0) {
+            /* createNote/createClipNote start with no tags; persist the editor's */
+            updateNote(created.id, noteTitle, noteBody, tags);
+          }
         }
       }
       savedFlash.value = true;
@@ -141,6 +208,8 @@ export default {
       draftNew.value = false;
       draftTitle.value = '';
       draftBody.value = '';
+      draftTags.value = '';
+      draftUrl.value = '';
     }
 
     onMount(ctx, () => {
@@ -152,9 +221,10 @@ export default {
     return {
       title, newLabel, searchLabel, emptyLabel, searchEmptyLabel,
       titleLabel, bodyLabel, saveLabel, deleteLabel,
-      query, selectedId, draftTitle, draftBody, savedFlash, draftNew,
+      query, selectedId, draftTitle, draftBody, draftTags, draftUrl, savedFlash, draftNew,
       noNotesAtAll, filteredCount, listItems, editorOpen, savedLabel,
-      selectNote, startNewNote, saveNote, deleteSelected
+      clipLabel, tagsLabel, tagsHint, pinLabel, hasDraftUrl, wordsLabel, iconStar,
+      selectNote, startNewNote, saveNote, deleteSelected, clipTab, pinSelected
     };
   }
 };
@@ -368,5 +438,51 @@ export default {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.head-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.ghost-btn {
+  height: 36px;
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: color var(--dur-state) var(--ease-standard), border-color var(--dur-state) var(--ease-standard);
+}
+
+.ghost-btn:hover {
+  color: var(--text-1);
+  border-color: var(--border-strong);
+}
+
+.label-hint {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.word-count {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.note-source {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--accent-strong);
+  word-break: break-all;
+}
+
+.note-item-title svg {
+  color: var(--gold);
+  vertical-align: -1px;
+  margin-inline-end: 4px;
 }
 </style>

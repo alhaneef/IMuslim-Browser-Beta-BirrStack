@@ -227,7 +227,75 @@ export const journeyNotesCreateEdit: Journey = {
   ]
 };
 
+export const journeyOnboardingComplete: Journey = {
+  name: 'onboarding: six steps complete and persist, overlay dismissed',
+  platform: 'desktop-1920',
+  steps: [
+    { kind: 'wait', ms: 900 },
+    { kind: 'assertExists', target: '.ob-backdrop' },
+    { kind: 'tap', target: '#ob-next' },
+    { kind: 'tap', target: '#ob-next' },
+    { kind: 'tap', target: '#ob-next' },
+    { kind: 'tap', target: '#ob-next' },
+    { kind: 'type', target: '#ob-pages', text: '10' },
+    { kind: 'tap', target: '#ob-next' },
+    { kind: 'tap', target: '#ob-finish' },
+    { kind: 'wait', ms: 120 },
+    { kind: 'run', fn: ({ root }) => {
+      if (root.querySelector('.ob-backdrop') !== null) {
+        throw new Error('onboarding overlay still present after finish');
+      }
+    } }
+  ]
+};
+
+export const journeyMobileBottomNav: Journey = {
+  name: 'mobile: bottom navigation renders five items and drives routes',
+  platform: 'iphone-se',
+  steps: [
+    { kind: 'assertExists', target: '.bottom-nav' },
+    { kind: 'run', fn: ({ root }) => {
+      const items = root.querySelectorAll('.bottom-nav-item');
+      if (items.length !== 5) throw new Error('expected 5 bottom-nav items, got ' + items.length);
+    } },
+    { kind: 'run', fn: ({ root }) => {
+      const salah = root.querySelectorAll('.bottom-nav-item')[2];
+      if (!(salah instanceof HTMLElement)) throw new Error('Salah bottom-nav item missing');
+      salah.click();
+    } },
+    { kind: 'wait', ms: 150 },
+    { kind: 'assertExists', target: '.salah' }
+  ]
+};
+
+export const journeyRemoteTabActions: Journey = {
+  name: 'browser integration: remote tab saves as task and as clip note',
+  platform: 'desktop-1920',
+  steps: [
+    { kind: 'type', target: '.omni-input', text: 'https://example.org/tafsir/page12' },
+    { kind: 'run', fn: ({ root }) => {
+      const form = root.querySelector('.omnibox');
+      if (!(form instanceof HTMLFormElement)) throw new Error('omnibox form missing');
+      form.requestSubmit();
+    } },
+    { kind: 'wait', ms: 120 },
+    { kind: 'assertExists', target: '.remote-panel' },
+    { kind: 'run', fn: ({ root }) => {
+      const buttons = Array.from(root.querySelectorAll('.remote-actions .btn'));
+      if (buttons.length < 4) throw new Error('remote action buttons missing');
+      (buttons[2] as HTMLElement).click();
+      (buttons[3] as HTMLElement).click();
+    } },
+    { kind: 'wait', ms: 80 },
+    { kind: 'run', fn: ({ root }) => {
+      const feedback = root.querySelector('.remote-feedback');
+      if (!feedback || feedback.textContent === '') throw new Error('save feedback missing');
+    } }
+  ]
+};
+
 export const CRITICAL_JOURNEYS: readonly Journey[] = [
+  journeyOnboardingComplete,
   journeyDashboardWidgets,
   journeyQuranOpenSurah,
   journeyHadithSearch,
@@ -235,5 +303,7 @@ export const CRITICAL_JOURNEYS: readonly Journey[] = [
   journeyKhatmMarkRead,
   journeyAdhkarCounter,
   journeyPmProjectAndTask,
-  journeyNotesCreateEdit
+  journeyNotesCreateEdit,
+  journeyMobileBottomNav,
+  journeyRemoteTabActions
 ];

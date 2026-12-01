@@ -1,8 +1,10 @@
 /**
- * Notes schema - pure validation (SPEC Section 12). Notes are user input and
- * are never injected as HTML anywhere (SPEC Section 15.1); they render as
- * plain text with paragraph breaks. At-rest encryption lands with the
- * passphrase app-lock (settings milestone) via the encrypted KV layer.
+ * Notes schema - pure validation (SPEC Section 12; UI-UX-REBUILD §9 Notes).
+ * v2 (R2 rebuild): tags, pinned, and the clip source URL arrive additively —
+ * v1 payloads load unchanged with the new fields defaulted. Notes are user
+ * input and are never injected as HTML anywhere (SPEC Section 15.1); they
+ * render as plain text with paragraph breaks. At-rest encryption lands with
+ * the passphrase app-lock (settings milestone) via the encrypted KV layer.
  * BismiLLAH Ar-Rahman Ar-Raheem.
  */
 
@@ -12,6 +14,11 @@ export interface Note {
   body: string;
   createdAt: number;
   updatedAt: number;
+  /** up to 10 short tags, comma-split in the editor */
+  tags: string[];
+  pinned: boolean;
+  /** clip source page (https/http only), set when captured from the browser */
+  url?: string;
 }
 
 export interface NotesState {
@@ -23,6 +30,8 @@ export const NOTES_STATE_DEFAULTS: NotesState = { notes: [] };
 export const MAX_NOTES = 500;
 export const NOTE_TITLE_MAX = 140;
 export const NOTE_BODY_MAX = 50000;
+export const NOTE_TAGS_MAX = 10;
+export const NOTE_TAG_MAX = 24;
 
 export function makeNoteId(): string {
   return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -41,6 +50,23 @@ function sanitizeTimestamp(value: unknown): number | null {
   return Math.round(value);
 }
 
+function sanitizeTags(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const tags: string[] = [];
+  for (const item of value.slice(0, NOTE_TAGS_MAX)) {
+    const tag = sanitizeText(item, NOTE_TAG_MAX);
+    if (tag !== null && !tags.includes(tag)) tags.push(tag);
+  }
+  return tags;
+}
+
+function sanitizeUrl(value: unknown): string | undefined {
+  const url = sanitizeText(value, 2000);
+  if (url === null) return undefined;
+  if (url.startsWith('https://') || url.startsWith('http://')) return url;
+  return undefined;
+}
+
 export function normalizeNotesState(input: unknown): NotesState {
   const base: NotesState = { notes: [] };
   if (typeof input !== 'object' || input === null) return base;
@@ -55,7 +81,16 @@ export function normalizeNotesState(input: unknown): NotesState {
     const createdAt = sanitizeTimestamp(n.createdAt);
     if (title === null || createdAt === null) continue;
     const updatedAt = sanitizeTimestamp(n.updatedAt) ?? createdAt;
-    base.notes.push({ id: String(n.id ?? makeNoteId()), title, body, createdAt, updatedAt });
+    base.notes.push({
+      id: String(n.id ?? makeNoteId()),
+      title,
+      body,
+      createdAt,
+      updatedAt,
+      tags: sanitizeTags(n.tags),
+      pinned: n.pinned === true,
+      url: sanitizeUrl(n.url)
+    });
   }
 
   base.notes.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -67,12 +102,31 @@ export function searchNotes(notes: Note[], query: string): Note[] {
   if (q === '') return notes;
   const terms = q.split(/\s+/).filter((t) => t.length > 0);
   return notes.filter((note) => {
-    const hay = (note.title + '\n' + note.body).toLowerCase();
+    const hay = (note.title + '\n' + note.body + '\n' + note.tags.join('\n')).toLowerCase();
     return terms.every((term) => hay.includes(term));
+  });
+}
+
+/** Pinned first, then most recently updated (UI-UX-REBUILD Notes view). */
+export function sortNotesForList(notes: Note[]): Note[] {
+  return [...notes].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return b.updatedAt - a.updatedAt;
   });
 }
 
 export function notePreview(body: string, max = 90): string {
   const first = body.split(/\n/).find((line) => line.trim().length > 0) ?? '';
   return first.length > max ? first.slice(0, max - 1) + '…' : first;
+}
+
+/** Whitespace-separated word count for the editor footer. */
+export function wordCount(body: string): number {
+  const words = body.trim().split(/\s+/).filter((w) => w.length > 0);
+  return words.length;
+}
+
+/** Split a comma-separated tag field into clean tags. */
+export function parseTagField(value: string): string[] {
+  return sanitizeTags(value.split(','));
 }
