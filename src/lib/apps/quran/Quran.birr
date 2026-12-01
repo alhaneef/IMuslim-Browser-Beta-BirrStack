@@ -1,0 +1,475 @@
+<template>
+  <div class="quran">
+    <div class="head-row">
+      <h1 class="page-title">{{ title }}</h1>
+      <button birr:if="inReader" class="back-btn" birr:on:click="backToIndex" aria-label="{{ backLabel }}">{{ backLabel }}</button>
+    </div>
+
+    <div birr:if="indexOpen">
+      <article birr:if="hasLastRead" class="card">
+        <h2 class="card-title">{{ lastReadTitle }}</h2>
+        <button class="continue-btn" birr:on:click="continueLastRead" aria-label="{{ continueLabel }}">
+          {{ continueLabel }} {{ lastReadRef }}
+        </button>
+      </article>
+
+      <p birr:if="indexFailed" class="state-error">{{ errorLabel }}</p>
+      <p birr:if="!indexReady && !indexFailed" class="state-loading">{{ loadingLabel }}</p>
+      <section birr:if="indexReady && !indexFailed" class="surah-grid" aria-label="{{ listLabel }}">
+        <button
+          birr:for="entry in index"
+          birr:key="entry.n"
+          class="surah-item"
+          birr:on:click="openSurah(entry.n)"
+        >
+          <span class="surah-num">{{ entry.n }}</span>
+          <span class="surah-info">
+            <span class="surah-en">{{ entry.en }}</span>
+            <span class="surah-meta">{{ entry.ayahs }} {{ ayahsLabel }} - {{ entry.rev === 'Meccan' ? meccanLabel : medinanLabel }}</span>
+          </span>
+          <span class="surah-ar" dir="rtl" lang="ar">{{ entry.name }}</span>
+        </button>
+      </section>
+    </div>
+
+    <div birr:if="readerOpen">
+      <p birr:if="readerFailed" class="state-error">{{ errorLabel }}</p>
+      <p birr:if="!surahReady && !readerFailed" class="state-loading">{{ loadingLabel }}</p>
+      <div birr:if="surahReady && !readerFailed">
+        <header class="surah-head">
+          <p class="surah-head-ar" dir="rtl" lang="ar">{{ surahName }}</p>
+          <p class="surah-head-en">{{ surahEn }}<span birr:if="hasSurahEnT"> - {{ surahEnT }}</span></p>
+          <p class="surah-head-meta">{{ surahAyahCount }} {{ ayahsLabel }} - {{ surahRevLabel }}</p>
+        </header>
+
+        <div class="toggle-row">
+          <button
+            class="translation-btn {{ showTranslation ? 'translation-btn-on' : '' }}"
+            birr:on:click="toggleTranslation"
+            aria-pressed="{{ showTranslation }}"
+          >{{ translationLabel }}</button>
+        </div>
+
+        <div class="ayah-list">
+          <article birr:for="item in ayahItems" birr:key="item.global" class="ayah-card">
+            <div class="ayah-top">
+              <span class="ayah-num">{{ item.local }}</span>
+              <button
+                class="bookmark-btn {{ item.bookmarked ? 'bookmark-on' : '' }}"
+                birr:on:click="bookmarkAyah(item)"
+                aria-pressed="{{ item.bookmarked }}"
+                aria-label="{{ item.bookmarked ? bookmarkedLabel : bookmarkLabel }}"
+                title="{{ item.bookmarked ? bookmarkedLabel : bookmarkLabel }}"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 4.75h10V20l-5-3.6L7 20Z"/>
+                </svg>
+              </button>
+            </div>
+            <p class="ayah-text" dir="rtl" lang="ar">{{ item.arabic }}</p>
+            <p birr:if="showTranslation && item.translation" class="ayah-tr" dir="{{ trDir }}">{{ item.translation }}</p>
+            <p class="ayah-foot">{{ pageLabel }} {{ item.page }} - {{ juzLabel }} {{ item.juz }}</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { loadQuranIndex, loadSurah } from '../../data/loader';
+import { locale, t } from '../../i18n';
+import { quranState, toggleBookmark, setLastRead } from './quran-store';
+
+export default {
+  name: 'Quran',
+  setup(ctx) {
+    const index = signal(null);
+    const indexFailed = signal(false);
+    const selected = signal(null);
+    const surah = signal(null);
+    const readerFailed = signal(false);
+    const showTranslation = signal(true);
+
+    const title = computed(() => t('nav.quran'));
+    const backLabel = computed(() => t('quran.backToList'));
+    const listLabel = computed(() => t('quran.surahList'));
+    const loadingLabel = computed(() => t('dashboard.loading'));
+    const errorLabel = computed(() => t('dashboard.loadError'));
+    const lastReadTitle = computed(() => t('quran.lastRead'));
+    const continueLabel = computed(() => t('quran.continueAt'));
+    const ayahsLabel = computed(() => t('quran.ayahs'));
+    const meccanLabel = computed(() => t('quran.meccan'));
+    const medinanLabel = computed(() => t('quran.medinan'));
+    const translationLabel = computed(() => t('quran.translation'));
+    const bookmarkLabel = computed(() => t('quran.bookmark'));
+    const bookmarkedLabel = computed(() => t('quran.bookmarked'));
+    const pageLabel = computed(() => t('quran.page'));
+    const juzLabel = computed(() => t('quran.juz'));
+    const trDir = computed(() => (locale() === 'ar' ? 'rtl' : 'ltr'));
+
+    const indexOpen = computed(() => selected.value === null);
+    const readerOpen = computed(() => selected.value !== null);
+    const indexReady = computed(() => index.value !== null);
+    const surahReady = computed(() => surah.value !== null);
+    const inReader = computed(() => selected.value !== null);
+
+    const lastRead = computed(() => quranState.value.lastRead);
+    const hasLastRead = computed(() => lastRead.value !== null);
+    const lastReadRef = computed(() => {
+      const lr = lastRead.value;
+      return lr ? lr.surah + ':' + lr.ayahInSurah : '';
+    });
+
+    const surahName = computed(() => (surah.value ? surah.value.name : ''));
+    const surahEn = computed(() => (surah.value ? surah.value.en : ''));
+    const surahEnT = computed(() => (surah.value && surah.value.enT ? surah.value.enT : ''));
+    const hasSurahEnT = computed(() => surahEnT.value !== '');
+    const surahAyahCount = computed(() => (surah.value ? surah.value.ayahs.length : 0));
+    const surahRevLabel = computed(() =>
+      surah.value && surah.value.rev === 'Meccan' ? meccanLabel.value : medinanLabel.value
+    );
+
+    const bookmarkedSet = computed(() => {
+      const set = new Set();
+      for (const b of quranState.value.bookmarks) set.add(b.ayah);
+      return set;
+    });
+
+    const ayahItems = computed(() => {
+      const s = surah.value;
+      if (!s) return [];
+      const set = bookmarkedSet.value;
+      const items = [];
+      for (let i = 0; i < s.ayahs.length; i++) {
+        const a = s.ayahs[i];
+        items.push({
+          global: a.n,
+          local: i + 1,
+          arabic: a.t,
+          translation: a.en || '',
+          page: a.page,
+          juz: a.juz,
+          bookmarked: set.has(a.n)
+        });
+      }
+      return items;
+    });
+
+    async function loadIndex() {
+      try {
+        const data = await loadQuranIndex();
+        indexFailed.value = false;
+        index.value = data;
+      } catch {
+        indexFailed.value = true;
+      }
+    }
+
+    async function openSurah(n) {
+      selected.value = n;
+      surah.value = null;
+      try {
+        const data = await loadSurah(n);
+        readerFailed.value = false;
+        surah.value = data;
+        const lr = quranState.value.lastRead;
+        if (!lr || lr.surah !== n) {
+          setLastRead(n, 1);
+        }
+      } catch {
+        readerFailed.value = true;
+      }
+    }
+
+    function backToIndex() {
+      selected.value = null;
+      surah.value = null;
+    }
+
+    function continueLastRead() {
+      const lr = quranState.value.lastRead;
+      if (lr) void openSurah(lr.surah);
+    }
+
+    function toggleTranslation() {
+      showTranslation.value = !showTranslation.value;
+    }
+
+    function bookmarkAyah(item) {
+      const s = surah.value;
+      if (!s) return;
+      toggleBookmark({
+        ayah: item.global,
+        surah: s.n,
+        ayahInSurah: item.local,
+        createdAt: Date.now()
+      });
+    }
+
+    onMount(ctx, () => {
+      void loadIndex();
+    });
+
+    return {
+      title, backLabel, listLabel, loadingLabel, errorLabel,
+      lastReadTitle, continueLabel, ayahsLabel, meccanLabel, medinanLabel,
+      translationLabel, bookmarkLabel, bookmarkedLabel, pageLabel, juzLabel, trDir,
+      index, indexFailed, indexReady, indexOpen, readerOpen, inReader,
+      selected, surah, surahReady, readerFailed, showTranslation,
+      hasLastRead, lastReadRef, surahName, surahEn, hasSurahEnT, surahEnT,
+      surahAyahCount, surahRevLabel, ayahItems,
+      openSurah, backToIndex, continueLastRead, toggleTranslation, bookmarkAyah
+    };
+  }
+};
+</script>
+
+<style scoped>
+.quran {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.back-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.back-btn:hover {
+  background: var(--surface-2);
+}
+
+.continue-btn {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  padding: var(--sp-1) 0;
+}
+
+.surah-grid {
+  margin-top: var(--sp-6);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-3);
+}
+
+@media (min-width: 640px) {
+  .surah-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .surah-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.surah-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-3) var(--sp-4);
+  text-align: start;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.surah-item:hover {
+  background: var(--surface-2);
+}
+
+.surah-num {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  width: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+
+.surah-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.surah-en {
+  font-weight: 500;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.surah-meta {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.surah-ar {
+  font-family: var(--font-arabic);
+  font-size: 1.125rem;
+  color: var(--text-1);
+}
+
+.surah-head {
+  margin-top: var(--sp-4);
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-5) var(--sp-4);
+  text-align: center;
+}
+
+.surah-head-ar {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: 1.5rem;
+  color: var(--text-1);
+}
+
+.surah-head-en {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.surah-head-meta {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.toggle-row {
+  margin-top: var(--sp-4);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.translation-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.translation-btn-on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ayah-list {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.ayah-card {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+}
+
+.ayah-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.ayah-num {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  width: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+.bookmark-btn {
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--text-3);
+  padding: var(--sp-1);
+  border-radius: var(--radius-control);
+  transition: color var(--dur-state) var(--ease-standard);
+}
+
+.bookmark-btn:hover {
+  color: var(--text-2);
+}
+
+.bookmark-on {
+  color: var(--accent);
+}
+
+.ayah-text {
+  margin: var(--sp-2) 0 0 0;
+  text-align: start;
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+  color: var(--text-1);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+.ayah-tr {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-secondary);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.ayah-foot {
+  margin: var(--sp-3) 0 0 0;
+  border-top: 1px solid var(--border-1);
+  padding-top: var(--sp-2);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+</style>

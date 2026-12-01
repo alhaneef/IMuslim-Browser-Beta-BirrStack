@@ -52,5 +52,15 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
   - Ayah reference showed the Quran-wide global ayah number; corrected to the surah-local number (no invented numbering).
   - DhikrWidget state key `text` collided with the framework's internal DOM helper of the same name and crashed the render — renamed, and the collision recorded upstream (BIRRSTACK_IMPROVEMENTS 11).
 - Gates: vitest 131/131 green; tsc clean; build green (59.33 kB raw / 18.11 kB gzip for the full dashboard). Live battle test on the production preview: all five widgets render real data simultaneously; references verified on screen ("An-Naas 114:3", "Forty Hadith of an-Nawawi #31", Arabic dhikr chapter); no console errors.
+- Commit `6076a9e` pushed and verified by hash.
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M6: Qur'an and Hadith applications
+
+- Ported the Qur'an reading-state schema (pure TS with strict load validation) and rewrote the store on BirrStack signals persisted through the schema-versioned store layer; schema test suite carried over.
+- `Quran.birr`: surah index grid (114 entries with Arabic names, ayah counts, Meccan/Medinan), last-read continue card, surah reader with per-ayah cards (surah-local ayah ring, Uthmani text, toggleable Sahih International translation, page/juz footnote), per-ayah bookmarks and last-read persistence.
+- `Hadith.birr`: collection tabs (Bukhari, Muslim, Nawawi), diacritic-insensitive Arabic + English search over a precomputed normalized hay index, 50-per-page lazy rendering with load-more, reference lines with book-section names and grading display verbatim from the dataset.
+- Component tests introduced (BirrStack plugin added to the vitest pipeline): the full Qur'an app mounts against the real dataset through a filesystem resolver and renders all 114 surah items; a shell deep-link test pins the `#/quran` mount path that had appeared blank in the browser (root cause of that sighting: a stale cached bundle in the test browser, not the code — the deep-link test proves the mount path correct).
+- Live battle test on the production preview: Qur'an index renders 114 surah items; Hadith app loads Nawawi (42 hadiths), switches to Sahih al-Bukhari (7,589 hadiths parsed from the 13 MB dataset) with pagination (50 visible + load-more), English search "fasting" returns 139 results and Arabic search "الصيام" returns 14 results, both with book-section references. Fixed during testing: the Hadith setup returned an undefined `collections` binding (ReferenceError) — corrected and covered by the live test.
+- Gates: vitest 140/140 green; tsc clean; build green (85.64 kB raw / 23.12 kB gzip with both apps).
 
 Astaghfirullaaha wa atoobu ilayh.

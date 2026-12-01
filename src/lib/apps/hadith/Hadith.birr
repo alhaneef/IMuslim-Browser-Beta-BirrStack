@@ -1,0 +1,327 @@
+<template>
+  <div class="hadith">
+    <h1 class="page-title">{{ title }}</h1>
+
+    <div role="tablist" aria-label="{{ collectionLabel }}" class="tabs">
+      <button
+        birr:for="col in collections"
+        birr:key="col.id"
+        role="tab"
+        aria-selected="{{ col.id === activeId }}"
+        class="tab {{ col.id === activeId ? 'tab-active' : '' }}"
+        birr:on:click="select(col.id)"
+      >{{ col.name }}</button>
+    </div>
+
+    <div class="search-row">
+      <label class="sr-only" for="hadith-search">{{ searchLabel }}</label>
+      <input
+        id="hadith-search"
+        type="search"
+        birr:model="query"
+        birr:on:input="resetPage"
+        placeholder="{{ searchLabel }}"
+        class="search-input"
+      />
+    </div>
+
+    <p birr:if="loading" class="state-loading">{{ loadingLabel }}</p>
+    <p birr:if="failed" class="state-error">{{ errorLabel }}</p>
+
+    <div birr:if="!loading && !failed && collection">
+      <p class="count-note">{{ visibleItems.length }} / {{ filteredCount }}<span birr:if="querying"> - {{ searchLabel }}</span></p>
+
+      <div class="hadith-list">
+        <article birr:for="item in visibleItems" birr:key="item.key" class="hadith-card">
+          <p class="hadith-ar" dir="rtl" lang="ar">{{ item.ar }}</p>
+          <p birr:if="item.en" class="hadith-en" dir="{{ trDir }}">{{ item.en }}</p>
+          <p class="hadith-ref" dir="{{ trDir }}">
+            {{ collectionName }}<span birr:if="item.refText"> - {{ item.refText }}</span><span birr:if="item.gradesText"> - {{ gradesLabel }}: {{ item.gradesText }}</span>
+          </p>
+        </article>
+      </div>
+
+      <div birr:if="hasMore" class="more-row">
+        <button class="more-btn" birr:on:click="loadMore">{{ loadMoreLabel }}</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { loadHadithCollection } from '../../data/loader';
+import { normalizeArabic } from '../../core/normalize';
+import { locale, t } from '../../i18n';
+
+const COLLECTIONS = [
+  { id: 'bukhari', name: 'Sahih al-Bukhari' },
+  { id: 'muslim', name: 'Sahih Muslim' },
+  { id: 'nawawi', name: "Al-Arba'in an-Nawawiyyah" }
+];
+
+const PAGE_SIZE = 50;
+
+export default {
+  name: 'Hadith',
+  setup(ctx) {
+    const collections = COLLECTIONS;
+    const activeId = signal('nawawi');
+    const collection = signal(null);
+    const loading = signal(false);
+    const failed = signal(false);
+    const query = signal('');
+    const visibleCount = signal(PAGE_SIZE);
+
+    /* Precomputed diacritic-insensitive search hay per entry, built once per load. */
+    let searchIndex = [];
+
+    const title = computed(() => t('nav.hadith'));
+    const collectionLabel = computed(() => t('hadith.collection'));
+    const searchLabel = computed(() => t('hadith.search'));
+    const gradesLabel = computed(() => t('hadith.grades'));
+    const loadMoreLabel = computed(() => t('hadith.loadMore'));
+    const loadingLabel = computed(() => t('dashboard.loading'));
+    const errorLabel = computed(() => t('dashboard.loadError'));
+    const trDir = computed(() => (locale() === 'ar' ? 'rtl' : 'ltr'));
+
+    const collectionName = computed(() => (collection.value ? collection.value.name : ''));
+    const querying = computed(() => query.value.trim() !== '');
+
+    const filtered = computed(() => {
+      const col = collection.value;
+      if (!col) return [];
+      const q = query.value.trim();
+      if (q === '') return col.hadiths;
+      const terms = q.toLowerCase().split(' ').filter((term) => term.length > 0);
+      if (terms.length === 0) return col.hadiths;
+      const normalizedTerms = terms.map((term) => normalizeArabic(term));
+      const out = [];
+      for (const item of searchIndex) {
+        let hit = true;
+        for (const term of normalizedTerms) {
+          if (!item.hay.includes(term)) { hit = false; break; }
+        }
+        if (hit) out.push(item.entry);
+      }
+      return out;
+    });
+
+    const filteredCount = computed(() => filtered.value.length);
+
+    const visibleItems = computed(() => {
+      const col = collection.value;
+      if (!col) return [];
+      const entries = filtered.value.slice(0, visibleCount.value);
+      return entries.map((entry, idx) => {
+        const refText = entry.ref
+          ? bookName(entry.ref.book) + ' - ' + entry.ref.hadith
+          : '';
+        const gradesText = entry.grades
+          ? entry.grades.map((g) => g.name + ' (' + g.grade + ')').join(', ')
+          : '';
+        return {
+          key: (entry.n ?? '') + '-' + (entry.an ?? '') + '-' + (entry.ref ? entry.ref.book + '-' + entry.ref.hadith : '') + '-' + idx,
+          ar: entry.ar,
+          en: entry.en || '',
+          refText,
+          gradesText
+        };
+      });
+    });
+
+    const hasMore = computed(() => visibleItems.value.length < filtered.value.length);
+
+    function bookName(bookNumber) {
+      const col = collection.value;
+      if (!col) return '';
+      return col.sections[String(bookNumber)] ?? '';
+    }
+
+    async function select(id) {
+      activeId.value = id;
+      collection.value = null;
+      searchIndex = [];
+      visibleCount.value = PAGE_SIZE;
+      loading.value = true;
+      try {
+        const data = await loadHadithCollection(id);
+        searchIndex = data.hadiths.map((entry) => ({
+          entry,
+          hay: normalizeArabic((entry.ar || '') + ' ' + (entry.en || ''))
+        }));
+        failed.value = false;
+        loading.value = false;
+        collection.value = data;
+      } catch {
+        loading.value = false;
+        failed.value = true;
+      }
+    }
+
+    function resetPage() {
+      visibleCount.value = PAGE_SIZE;
+    }
+
+    function loadMore() {
+      visibleCount.value = visibleCount.value + PAGE_SIZE;
+    }
+
+    onMount(ctx, () => {
+      void select(activeId.value);
+    });
+
+    return {
+      collections, activeId, collection, loading, failed, query,
+      title, collectionLabel, searchLabel, gradesLabel, loadMoreLabel,
+      loadingLabel, errorLabel, trDir, collectionName, querying,
+      filteredCount, visibleItems, hasMore,
+      select, resetPage, loadMore
+    };
+  }
+};
+</script>
+
+<style scoped>
+.hadith {
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.tabs {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.tab {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.tab:hover {
+  background: var(--surface-2);
+}
+
+.tab-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.search-row {
+  margin-top: var(--sp-4);
+}
+
+.search-input {
+  height: 40px;
+  width: 100%;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-secondary);
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.count-note {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.hadith-list {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.hadith-card {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  .hadith-card {
+    padding: var(--sp-5);
+  }
+}
+
+.hadith-ar {
+  margin: 0;
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+  color: var(--text-1);
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+}
+
+.hadith-en {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-secondary);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.hadith-ref {
+  margin: var(--sp-3) 0 0 0;
+  border-top: 1px solid var(--border-1);
+  padding-top: var(--sp-2);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.more-row {
+  margin-top: var(--sp-5);
+  text-align: center;
+}
+
+.more-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-secondary);
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.more-btn:hover {
+  background: var(--surface-2);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+</style>
