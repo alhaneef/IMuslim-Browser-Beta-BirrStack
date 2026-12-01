@@ -125,6 +125,12 @@ export const ar: Record<TranslationKey, string> = {
 
   'adhkar.repeatTimes': 'تُقال {count} مِرَّاتٍ',
 
+  'adhkar.recitation': 'التسميع الصوتي',
+  'adhkar.recitationReady': 'حزمة التسميع مثبتة. التشغيل مستمر (متكرر) حتى يُوقَف.',
+  'adhkar.recitationMissing': 'لا توجد حزمة تسميع مثبتة. تُشحن صوتيات التسميع كحزمة اختيارية رهنة ترخيص التلاوة؛ ونصوص الأذكار والعدّادات تعمل كاملة بدونها.',
+  'adhkar.recitationPlay': 'تشغيل التسميع المستمر',
+  'adhkar.recitationStop': 'إيقاف التسميع',
+
   'khatm.progress': 'التقدم',
   'khatm.pagesRead': '{read} من 604 صفحات',
   'khatm.remaining': 'تبقّى {remaining} صفحات',

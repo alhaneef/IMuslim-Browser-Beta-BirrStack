@@ -1,0 +1,528 @@
+<template>
+  <div class="adhkar">
+    <h1 class="page-title">{{ title }}</h1>
+
+    <p birr:if="failed" class="state-error">{{ errorLabel }}</p>
+    <p birr:if="!ready && !failed" class="state-loading">{{ loadingLabel }}</p>
+
+    <div birr:if="ready && !failed">
+      <section class="chapters" aria-label="{{ chaptersLabel }}">
+        <div birr:for="chapter in chapters" birr:key="chapter.id" class="chapter">
+          <button
+            class="chapter-head"
+            birr:on:click="toggleChapter(chapter.id)"
+            aria-expanded="{{ openChapterId === chapter.id }}"
+          >
+            <span class="chapter-name" dir="rtl" lang="ar">{{ chapter.category }}</span>
+            <span class="chapter-count">{{ chapter.items.length }}</span>
+          </button>
+          <div birr:if="openChapterId === chapter.id" class="chapter-body">
+            <div birr:for="item in chapterItems(chapter)" birr:key="item.key" class="item">
+              <p class="item-text" dir="rtl" lang="ar">{{ item.text }}</p>
+              <div class="item-foot">
+                <span class="item-target">{{ targetLabel }} {{ item.repeat }}</span>
+                <span class="item-counter">
+                  <span class="counter-read">{{ counterFor(item.compositeId) }}/{{ item.repeat }}</span>
+                  <button
+                    class="count-btn"
+                    birr:on:click="bump(item.compositeId, item.repeat)"
+                    aria-label="{{ countLabel }}"
+                  >{{ counterFor(item.compositeId) }}</button>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="settings card">
+        <h2 class="card-title">{{ remindersTitle }}</h2>
+        <label class="mode-row" for="adhkar-reminders-enabled">
+          <input id="adhkar-reminders-enabled" type="checkbox" checked="{{ remindersEnabled }}" birr:on:change="onRemindersToggle" />
+          <span>{{ remindersEnabledLabel }}</span>
+        </label>
+
+        <label class="interval-row" for="adhkar-interval">
+          <span>{{ intervalLabel }}</span>
+          <input id="adhkar-interval" type="number" min="5" max="720" value="{{ intervalMinutes }}" birr:on:change="onIntervalChange" class="interval-input" />
+        </label>
+
+        <fieldset class="channels">
+          <legend class="legend">{{ channelsLabel }}</legend>
+          <div class="channel-row">
+            <button
+              birr:for="channel in channelOptions"
+              birr:key="channel.id"
+              class="channel-btn {{ channel.on ? 'channel-btn-on' : '' }}"
+              birr:on:click="toggleChannel(channel.id)"
+              aria-pressed="{{ channel.on }}"
+            >{{ channel.label }}</button>
+          </div>
+        </fieldset>
+
+        <button birr:if="notificationSelected" class="notif-btn" birr:on:click="requestNotifications">{{ enableNotifLabel }}</button>
+
+        <label class="mode-row" for="adhkar-quiet-enabled">
+          <input id="adhkar-quiet-enabled" type="checkbox" checked="{{ quietEnabled }}" birr:on:change="onQuietToggle" />
+          <span>{{ quietLabel }}</span>
+        </label>
+        <div birr:if="quietEnabled" class="quiet-row">
+          <label for="quiet-start">{{ quietStartLabel }}</label>
+          <input id="quiet-start" type="number" min="0" max="23" value="{{ quietStart }}" birr:on:change="onQuietStart" class="quiet-input" />
+          <label for="quiet-end">{{ quietEndLabel }}</label>
+          <input id="quiet-end" type="number" min="0" max="23" value="{{ quietEnd }}" birr:on:change="onQuietEnd" class="quiet-input" />
+        </div>
+      </section>
+
+      <section class="settings card">
+        <h2 class="card-title">{{ recitationTitle }}</h2>
+        <p birr:if="recitationReady" class="section-desc">{{ recitationReadyLabel }}</p>
+        <p birr:if="!recitationReady" class="section-desc">{{ recitationMissingLabel }}</p>
+        <button birr:if="recitationReady && !recitationPlaying" class="play-btn" birr:on:click="startRecitation">{{ playLabel }}</button>
+        <button birr:if="recitationReady && recitationPlaying" class="play-btn play-btn-stop" birr:on:click="stopRecitation">{{ stopLabel }}</button>
+      </section>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { loadAdhkar } from '../../data/loader';
+import { t } from '../../i18n';
+import {
+  adhkarSettings,
+  bumpCounter,
+  currentCount,
+  setChannels,
+  setQuietHours,
+  setRemindersEnabled,
+  setIntervalMinutes
+} from './adhkar-store';
+import { REMINDER_CHANNELS } from './adhkar-store-schema';
+import { playRecitation, recitationAvailable, stopRecitation } from './recitation';
+
+const CHANNEL_KEYS = {
+  toast: 'adhkar.channelToast',
+  notification: 'adhkar.channelNotification',
+  modal: 'adhkar.channelModal'
+};
+
+export default {
+  name: 'Adhkar',
+  setup(ctx) {
+    const chapters = signal(null);
+    const failed = signal(false);
+    const openChapterId = signal(null);
+    const recitationPlaying = signal(false);
+
+    const title = computed(() => t('nav.adhkar'));
+    const loadingLabel = computed(() => t('dashboard.loading'));
+    const errorLabel = computed(() => t('dashboard.loadError'));
+    const chaptersLabel = computed(() => t('adhkar.chapters'));
+    const targetLabel = computed(() => t('adhkar.counterTarget'));
+    const countLabel = computed(() => t('adhkar.count'));
+    const remindersTitle = computed(() => t('adhkar.reminders'));
+    const remindersEnabledLabel = computed(() => t('adhkar.remindersEnabled'));
+    const intervalLabel = computed(() => t('adhkar.interval'));
+    const channelsLabel = computed(() => t('adhkar.channels'));
+    const enableNotifLabel = computed(() => t('adhkar.enableNotifications'));
+    const quietLabel = computed(() => t('adhkar.quietHours'));
+    const quietStartLabel = computed(() => t('adhkar.quietStart'));
+    const quietEndLabel = computed(() => t('adhkar.quietEnd'));
+    const recitationTitle = computed(() => t('adhkar.recitation'));
+    const recitationReadyLabel = computed(() => t('adhkar.recitationReady'));
+    const recitationMissingLabel = computed(() => t('adhkar.recitationMissing'));
+    const playLabel = computed(() => t('adhkar.recitationPlay'));
+    const stopLabel = computed(() => t('adhkar.recitationStop'));
+
+    const ready = computed(() => chapters.value !== null);
+
+    const remindersEnabled = computed(() => adhkarSettings.value.remindersEnabled);
+    const intervalMinutes = computed(() => adhkarSettings.value.intervalMinutes);
+    const quietEnabled = computed(() => adhkarSettings.value.quietHours.enabled);
+    const quietStart = computed(() => adhkarSettings.value.quietHours.startHour);
+    const quietEnd = computed(() => adhkarSettings.value.quietHours.endHour);
+
+    const channelOptions = computed(() =>
+      REMINDER_CHANNELS.map((id) => ({
+        id,
+        label: t(CHANNEL_KEYS[id]),
+        on: adhkarSettings.value.channels.includes(id)
+      }))
+    );
+
+    const notificationSelected = computed(() => adhkarSettings.value.channels.includes('notification'));
+
+    const recitationReady = signal(false);
+
+    /* Composite keys: dataset item ids may repeat within a chapter
+       (numbering preserved verbatim, docs/DATA_SOURCES.md). */
+    function chapterItems(chapter) {
+      const items = [];
+      for (let idx = 0; idx < chapter.items.length; idx++) {
+        const item = chapter.items[idx];
+        const compositeId = chapter.id + ':' + item.id;
+        items.push({
+          key: chapter.id + ':' + item.id + ':' + idx,
+          compositeId,
+          text: item.text,
+          repeat: item.repeat && item.repeat > 1 ? item.repeat : 1,
+          count: currentCount(compositeId)
+        });
+      }
+      return items;
+    }
+
+    function toggleChapter(id) {
+      openChapterId.value = openChapterId.value === id ? null : id;
+    }
+
+    function bump(compositeId, repeat) {
+      bumpCounter(compositeId, repeat);
+      /* The counter readout is a function of the store; bumping re-renders
+         through the store signal (see counterFor below). */
+    }
+
+    function counterFor(compositeId) {
+      return currentCount(compositeId);
+    }
+
+    function onRemindersToggle(e) {
+      setRemindersEnabled(e.target.checked);
+    }
+
+    function onIntervalChange(e) {
+      setIntervalMinutes(Number(e.target.value));
+    }
+
+    function toggleChannel(id) {
+      const current = adhkarSettings.value.channels;
+      if (current.includes(id)) {
+        const remaining = current.filter((c) => c !== id);
+        if (remaining.length > 0) setChannels(remaining);
+      } else {
+        setChannels([...current, id]);
+      }
+    }
+
+    async function requestNotifications() {
+      try {
+        if (typeof Notification !== 'undefined') {
+          await Notification.requestPermission();
+        }
+      } catch {
+        // permission prompt unavailable on this platform
+      }
+    }
+
+    function onQuietToggle(e) {
+      setQuietHours(e.target.checked, adhkarSettings.value.quietHours.startHour, adhkarSettings.value.quietHours.endHour);
+    }
+
+    function onQuietStart(e) {
+      setQuietHours(true, Number(e.target.value), adhkarSettings.value.quietHours.endHour);
+    }
+
+    function onQuietEnd(e) {
+      setQuietHours(true, adhkarSettings.value.quietHours.startHour, Number(e.target.value));
+    }
+
+    async function startRecitation() {
+      const handle = await playRecitation('morning');
+      recitationPlaying.value = handle !== null;
+    }
+
+    function stopRecitationPlayback() {
+      stopRecitation();
+      recitationPlaying.value = false;
+    }
+
+    onMount(ctx, () => {
+      void (async () => {
+        try {
+          const data = await loadAdhkar();
+          failed.value = false;
+          chapters.value = data.chapters;
+        } catch (err) {
+          console.error('adhkar dataset failed', err);
+          failed.value = true;
+        }
+      })();
+      void (async () => {
+        recitationReady.value = await recitationAvailable();
+      })();
+    });
+
+    return {
+      title, loadingLabel, errorLabel, chaptersLabel, targetLabel, countLabel,
+      remindersTitle, remindersEnabledLabel, intervalLabel, channelsLabel,
+      enableNotifLabel, quietLabel, quietStartLabel, quietEndLabel,
+      recitationTitle, recitationReadyLabel, recitationMissingLabel,
+      playLabel, stopLabel,
+      chapters, failed, ready, openChapterId, chapterItems, counterFor,
+      toggleChapter, bump,
+      remindersEnabled, intervalMinutes, quietEnabled, quietStart, quietEnd,
+      channelOptions, notificationSelected,
+      onRemindersToggle, onIntervalChange, toggleChannel, requestNotifications,
+      onQuietToggle, onQuietStart, onQuietEnd,
+      recitationReady, recitationPlaying, startRecitation, stopRecitationPlayback
+    };
+  }
+};
+</script>
+
+<style scoped>
+.adhkar {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.chapters {
+  margin-top: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.chapter {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.chapter-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: none;
+  background: none;
+  text-align: start;
+}
+
+.chapter-name {
+  font-family: var(--font-arabic);
+  font-size: 1rem;
+  color: var(--text-1);
+}
+
+.chapter-count {
+  flex-shrink: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.chapter-body {
+  border-top: 1px solid var(--border-1);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.item {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  border-radius: var(--radius-control);
+  padding: var(--sp-3);
+}
+
+.item-text {
+  margin: 0;
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+  color: var(--text-1);
+}
+
+.item-foot {
+  margin-top: var(--sp-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.item-target {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.item-counter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.counter-read {
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.count-btn {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.count-btn:hover {
+  background: var(--accent-strong);
+}
+
+.settings {
+  margin-top: var(--sp-8);
+}
+
+.mode-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+
+.interval-row {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.interval-input {
+  height: 36px;
+  width: 128px;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-secondary);
+}
+
+.interval-input:focus,
+.quiet-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.channels {
+  margin-top: var(--sp-4);
+  border: none;
+  padding: 0;
+}
+
+.legend {
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.channel-row {
+  margin-top: var(--sp-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.channel-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.channel-btn:hover {
+  background: var(--surface-2);
+}
+
+.channel-btn-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.notif-btn {
+  margin-top: var(--sp-3);
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+}
+
+.quiet-row {
+  margin-top: var(--sp-2);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.quiet-input {
+  height: 36px;
+  width: 80px;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-secondary);
+}
+
+.section-desc {
+  margin: 0 0 var(--sp-3) 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.play-btn {
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #ffffff;
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.play-btn:hover {
+  background: var(--accent-strong);
+}
+
+.play-btn-stop {
+  background: var(--danger);
+}
+
+.play-btn-stop:hover {
+  background: var(--danger);
+}
+</style>

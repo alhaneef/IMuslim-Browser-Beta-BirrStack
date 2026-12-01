@@ -138,10 +138,38 @@ export const journeyKhatmMarkRead: Journey = {
   ]
 };
 
+export const journeyAdhkarCounter: Journey = {
+  name: 'adhkar: counter mode increments to the repeat target and persists',
+  platform: 'iphone-se',
+  steps: [
+    { kind: 'run', fn: ({ root }) => {
+      const btn = Array.from(root.querySelectorAll('.rail-btn')).find(
+        (b) => b.getAttribute('aria-label') === 'Adhkar'
+      );
+      if (!btn) throw new Error('Adhkar rail button not found');
+      (btn as HTMLElement).click();
+    } },
+    { kind: 'wait', ms: 250 },
+    { kind: 'assertExists', target: '.chapter' },
+    { kind: 'tap', target: '.chapter-head' },
+    { kind: 'wait', ms: 80 },
+    { kind: 'assertExists', target: '.count-btn' },
+    { kind: 'tap', target: '.count-btn' },
+    { kind: 'wait', ms: 60 },
+    { kind: 'run', fn: ({ root }) => {
+      const readout = root.querySelector('.counter-read');
+      if (!readout || !readout.textContent || !readout.textContent.startsWith('1/')) {
+        throw new Error('counter did not increment to 1: ' + (readout?.textContent ?? 'missing'));
+      }
+    } }
+  ]
+};
+
 export const CRITICAL_JOURNEYS: readonly Journey[] = [
   journeyDashboardWidgets,
   journeyQuranOpenSurah,
   journeyHadithSearch,
   journeySalahIqamahOffsets,
-  journeyKhatmMarkRead
+  journeyKhatmMarkRead,
+  journeyAdhkarCounter
 ];

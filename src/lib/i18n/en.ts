@@ -125,6 +125,12 @@ export const en = {
 
   'adhkar.repeatTimes': 'Say it {count} times',
 
+  'adhkar.recitation': 'Audio recitation',
+  'adhkar.recitationReady': 'A recitation pack is installed. Playback is continuous (looping) until stopped.',
+  'adhkar.recitationMissing': 'No recitation pack is installed. Recitation audio ships as an optional pack subject to recitation licensing; reminder texts and counters work fully without it.',
+  'adhkar.recitationPlay': 'Play continuous recitation',
+  'adhkar.recitationStop': 'Stop recitation',
+
   'khatm.progress': 'Progress',
   'khatm.pagesRead': '{read} of 604 pages',
   'khatm.remaining': '{remaining} pages remaining',

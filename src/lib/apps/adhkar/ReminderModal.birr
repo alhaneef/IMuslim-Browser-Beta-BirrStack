@@ -1,0 +1,90 @@
+<template>
+  <div birr:if="dhikr" class="overlay">
+    <div class="panel" role="dialog" aria-modal="true" aria-label="{{ title }}">
+      <p class="kicker">{{ title }}</p>
+      <p class="dhikr-text" dir="rtl" lang="ar">{{ dhikr.text }}</p>
+      <p class="dhikr-chapter" dir="rtl" lang="ar">{{ dhikr.chapter }}</p>
+      <button class="close-btn" birr:on:click="dismiss">{{ closeLabel }}</button>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed } from 'birrstack-core';
+import { dismissReminderModal, reminderModal } from './reminder';
+import { t } from '../../i18n';
+
+/* Informational modal channel (SPEC Section 8.3): dismissable, unlike the
+   non-dismissable Salah Mode alertdialog. */
+export default {
+  name: 'ReminderModal',
+  setup() {
+    const dhikr = computed(() => reminderModal.value);
+    const title = computed(() => t('adhkar.reminderTitle'));
+    const closeLabel = computed(() => t('adhkar.close'));
+
+    function dismiss() {
+      dismissReminderModal();
+    }
+
+    return { dhikr, title, closeLabel, dismiss };
+  }
+};
+</script>
+
+<style scoped>
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 8, 12, 0.55);
+}
+
+.panel {
+  margin-inline: var(--sp-4);
+  width: 100%;
+  max-width: 512px;
+  border-radius: var(--radius-modal);
+  background: var(--surface-0);
+  padding: var(--sp-6);
+}
+
+.kicker {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dhikr-text {
+  margin: var(--sp-3) 0 0 0;
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+  color: var(--text-1);
+  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+}
+
+.dhikr-chapter {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.close-btn {
+  margin-top: var(--sp-5);
+  width: 100%;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-secondary);
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.close-btn:hover {
+  background: var(--surface-2);
+}
+</style>

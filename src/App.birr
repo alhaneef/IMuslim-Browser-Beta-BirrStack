@@ -63,6 +63,18 @@
         </svg>
       </button>
 
+      <button
+        class="rail-btn {{ isAdhkar ? 'rail-btn-active' : '' }}"
+        birr:on:click="goAdhkar"
+        aria-current="{{ isAdhkar ? 'page' : 'false' }}"
+        aria-label="{{ adhkarLabel }}"
+        title="{{ adhkarLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.75c-2.6 0-4.75 2.15-4.75 4.75 0 2.1 1.4 3.9 3.3 4.5l-1.05 6.25h5l-1.05-6.25a4.76 4.76 0 0 0 3.3-4.5c0-2.6-2.15-4.75-4.75-4.75Z"/><path d="M9.5 21.5h5"/>
+        </svg>
+      </button>
+
       <div class="rail-spacer"></div>
 
       <button
@@ -110,9 +122,13 @@
       <div birr:if="isKhatm" class="outlet">
         <Khatm />
       </div>
+      <div birr:if="isAdhkar" class="outlet">
+        <Adhkar />
+      </div>
     </main>
 
     <SalahMode />
+    <ReminderModal />
     <Toaster />
   </div>
 </template>
@@ -125,6 +141,9 @@ import Hadith from './lib/apps/hadith/Hadith.birr';
 import Salah from './lib/apps/salah/Salah.birr';
 import Khatm from './lib/apps/khatm/Khatm.birr';
 import SalahMode from './lib/apps/salah/SalahMode.birr';
+import Adhkar from './lib/apps/adhkar/Adhkar.birr';
+import ReminderModal from './lib/apps/adhkar/ReminderModal.birr';
+import { startReminders } from './lib/apps/adhkar/reminder';
 import Toaster from './lib/ui/Toaster.birr';
 import { currentRoute, onRouteChange, navigate } from './lib/core/router';
 import { settings, setTheme, setLocale } from './lib/stores/settings';
@@ -147,6 +166,7 @@ export default {
     const isHadith = computed(() => route.value === 'hadith');
     const isSalah = computed(() => route.value === 'salah');
     const isKhatm = computed(() => route.value === 'khatm');
+    const isAdhkar = computed(() => route.value === 'adhkar');
 
     const localeCode = computed(() => locale());
     const dirValue = computed(() => dir.value);
@@ -156,6 +176,7 @@ export default {
     const hadithLabel = computed(() => t('nav.hadith'));
     const salahLabel = computed(() => t('nav.salah'));
     const khatmLabel = computed(() => t('nav.khatm'));
+    const adhkarLabel = computed(() => t('nav.adhkar'));
     const localeAria = computed(() => t('settings.language'));
 
     function goQuran() {
@@ -173,6 +194,13 @@ export default {
     function goKhatm() {
       navigate('khatm');
     }
+
+    function goAdhkar() {
+      navigate('adhkar');
+    }
+
+    /* Periodic adhkar reminders for the app lifetime (SPEC 8.3). */
+    startReminders();
 
     const isLight = computed(() => settings.value.theme === 'light');
     const isDarkTheme = computed(() => settings.value.theme === 'dark');
@@ -199,10 +227,10 @@ export default {
     }
 
     return {
-      isDashboard, isQuran, isHadith, isSalah, isKhatm, localeCode, dirValue, appLabel, dashLabel,
+      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, localeCode, dirValue, appLabel, dashLabel,
       quranLabel, hadithLabel, salahLabel, khatmLabel, localeAria,
       isLight, isDarkTheme, isSystem, themeAria, themeLabel, themeBtnLabel,
-      goDashboard, goQuran, goHadith, goSalah, goKhatm, cycleTheme, cycleLocale
+      adhkarLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, cycleTheme, cycleLocale
     };
   }
 };

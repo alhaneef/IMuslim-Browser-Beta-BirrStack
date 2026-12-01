@@ -85,4 +85,15 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Gates: vitest 150/150 green (all five journeys pass, including the new salah iqamah persistence and khatm mark-read journeys), tsc clean, build green (129.48 kB raw / 32.90 kB gzip).
 - Live battle test on the production preview: Fajr row renders adhan 05:21 with Iqamah 05:41 (+20 default); editing the offset to 40 updated the row in-page to 06:01 and persisted `fajr: 40` in the versioned envelope; method select reflects Umm al-Qura; Salah Mode checkbox reflects the store; Khatm page renders 0% progress, the 604-page remaining count, and Hijri day 1448-06-21 in Arabic UI.
 
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M8: Adhkar app with periodic reminders and recitation support
+
+- Ported the adhkar settings/counter schema (pure, validated) and rewrote the store on BirrStack signals: per-Hijri-day counter ledgers capped at each dhikr's repeat target, reminder channels, interval bounds (5-720 minutes), quiet hours incl. midnight-crossing windows.
+- `Adhkar.birr`: all 132 chapters of Hisn al-Muslim with accordion chapters, composite per-item keys (dataset numbering preserved verbatim), tap-to-count buttons with target caps read reactively from the store (the keyed-list staleness workaround), reminder settings (enable, interval, three channels with at-least-one guard, notification permission request, quiet hours), and the recitation section.
+- `reminder.ts` scheduler: periodic picks from the verified corpus with a 30-item no-repeat window, delivered through the configured channels — toast (app toaster), native notification (via the validated `notify.adhkarReminder` capability first, W3C Notification as the plain-web fallback), and dismissable modal; quiet hours and interval honored; integrity failures skip silently rather than fake content.
+- `recitation.ts` (SPEC 8.4): manifest-driven continuous (looping) recitation playback through the validated `audio.playRecitation` capability with a platform audio-element fallback on plain web; with no recitation pack bundled (licensing recorded in docs/DATA_SOURCES.md) every surface degrades to an explicit "pack not installed" state — no fake playback, no dead controls. Unit tests cover unavailability, manifest loading, and unknown-track safety.
+- `ReminderModal.birr`: the dismissable modal channel (distinct from the non-dismissable Salah Mode). Shell: adhkar nav + route + outlet + modal mount + scheduler start for the app lifetime.
+- Harness: new journey (chapter open, counter increment to 1/N, store persistence) — all six journeys green.
+- Gates: vitest 162/162 green, tsc clean, build green (154.40 kB raw / 38.06 kB gzip with six apps).
+- Live battle test: 132 chapters render, first chapter "أذكار الصباح والمساء", counter tap shows 1/1 and persists in the versioned envelope, three channel buttons reflect the store, recitation section shows the honest Arabic "pack not installed" state.
+
 Astaghfirullaaha wa atoobu ilayh.
