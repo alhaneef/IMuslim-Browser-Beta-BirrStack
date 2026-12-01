@@ -170,4 +170,11 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Android (cargo, aarch64): `error[E0425]: cannot find function init in crate tauri_plugin_single_instance` — the plugin is desktop-only. The dependency is now target-gated (`[target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]`) and the registration is `#[cfg(desktop)]`-gated in `run()`, matching the official template pattern.
 - Gates re-run locally before committing: vitest 211/211 green, tsc clean, vite build green. The doomed queued macOS job of the failed run was cancelled.
 
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone R1: release v0.1.0 landed — all four platform builds green, executables verified and committed
+
+- Tag `v0.1.0` re-pointed at the CI-green HEAD (`c005efc`); build run `46691606322` completed **success** on every platform: Windows NSIS installer, Linux AppImage, macOS DMG, and the Android APK (signing config injection confirmed working). The CI run on the same commit is green (frontend gates, dataset integrity, cargo test/check).
+- GitHub Release page assets: `app-universal-release.apk` (57.3 MB), `IMuslim.Browser_0.1.0_x64-setup.exe` (7.2 MB), `IMuslim.Browser_0.1.0_amd64.AppImage` (88.2 MB), `IMuslim.Browser_0.1.0_aarch64.dmg` (7.8 MB), plus `APK-SHA256SUMS.txt` from CI and `SHA256SUMS.txt` uploaded after download verification.
+- Byte-level verification of the downloaded copies (scripts/verify-release-artifacts.py): the APK carries a genuine APK Signing Block with v2-scheme signature entries (8192 bytes, ZIP EOCD at the expected offset, 680 entries) and its SHA-256 matches CI's sums exactly; the EXE is a valid PE; the AppImage is a valid ELF with the `AI\x02` type-2 magic at offset 8 (the verifier's own slice bug initially reported this as false — re-checked byte-by-byte: 41 49 02).
+- `release/` now holds the real executables (owner directive, SPEC 17.3): `.gitignore` no longer excludes release binaries; `release/README.md` documents the artifact table, install instructions per platform, the honest free-signing policy (APK signed with the ephemeral installable release key; desktop installers unsigned-but-checksummed until a certificate is provided), and the reproducibility path.
+
 Astaghfirullaaha wa atoobu ilayh.
