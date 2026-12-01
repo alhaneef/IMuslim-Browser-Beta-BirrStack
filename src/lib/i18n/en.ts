@@ -119,7 +119,9 @@ export const en = {
   'settings.about.protocol': 'Core Working Protocol',
 
   'date.hijri': 'Hijri',
-  'date.gregorian': 'Gregorian'
+  'date.gregorian': 'Gregorian',
+
+  'common.dismiss': 'Dismiss'
 } as const;
 
 export type TranslationKey = keyof typeof en;

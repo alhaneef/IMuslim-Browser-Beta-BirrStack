@@ -28,5 +28,17 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Framework issue recorded for upstream: missing `@types/node` made Vite's Connect types resolve without `url`; added as devDependency.
 - Gates executed: vitest 118/118 green; `tsc --noEmit` clean; `vite build` green (app shell 38.14 kB raw / 13.71 kB gzip + compiled scoped CSS 2.98 kB).
 - Live battle test executed via headless browser against `vite preview` (production build): Hijri date renders 21 Jumada II 1448 AH — matches the live Aladhan API verification; next prayer Asr 1h 38m to 15:16 Makkah (countdown math verified against current UTC); locale toggle switches the whole shell to Arabic with `dir=rtl` and Arabic numerals text confirmed. Screenshot reviewed against the UI/UX standard.
+- Commit `414d82c` pushed and verified by hash. Datasets milestone commit `f932ff8` pushed and verified by hash (119/119 integrity files re-hashed before port).
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M4: BirrStack app shell
+
+- Signals settings store (`settings.ts`): owns theme AND locale (single source of truth, per the prior verified pattern), persisted through the schema-versioned storage module, applies `documentElement` class/lang/dir, honors system dark via a media listener; 7 unit tests.
+- i18n layer rewritten to read from the settings store (no second locale signal); catalog tests updated and extended.
+- Toast store (`toasts.ts`) with stack bound of 3, auto-dismiss, timer cleanup; 5 unit tests.
+- UI kit on the supported BirrStack 0.1.2 feature set: `Toaster.birr` (self-contained, birr:for rendering), shared `.card` classes in tokens/base CSS; icons as literal inline SVG per the reference idiom (the compiler does not yet forward component props — recorded upstream as improvement 7).
+- `Dashboard.birr` page component extracted (Hijri-first date card + next-salah countdown); `App.birr` became the shell: 56 px icon rail (logical-property borders for RTL mirroring), theme cycle (light/dark/system with sun/moon/monitor icons), locale cycle, routed outlet, Toaster mount.
+- Compiler limitations found and recorded (BIRRSTACK_IMPROVEMENTS 7-10): component props not forwarded; multi-`{{ }}` attributes emit broken codegen; `birr:if` on `<template>` renders nothing. All worked around with supported patterns; none left as silent breakage.
+- Regression fixed with a unit test: Arabic locale must return the Arabic Hijri month name from `toHijri` (the dashboard had passed locale to `formatHijri` but not `toHijri`, leaking the Latin month name into Arabic strings; ICU verified to provide `جمادى الآخرة`).
+- Gates: vitest 131/131 green; tsc clean; build green (shell 47.21 kB raw / 15.80 kB gzip). Live battle test: theme cycle verified through all three modes with the `dark` class toggling and labels updating; RTL verified visually via screenshot (rail mirrors, cards align); settings envelope `{"_app":"imuslim","_v":1,...}` persisted and restored on a fresh load; Arabic Hijri date `21 جمادى الآخرة 1448 هـ` verified live.
 
 Astaghfirullaaha wa atoobu ilayh.

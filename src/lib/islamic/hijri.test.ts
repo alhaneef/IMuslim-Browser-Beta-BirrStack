@@ -48,6 +48,14 @@ describe('hijri conversion (Umm al-Qura via platform ICU)', () => {
     expect(arText).toContain('هـ');
   });
 
+  it('returns the Arabic month name for the ar locale (regression: Latin month name leaked into Arabic strings)', () => {
+    const h = toHijri(new Date(2026, 11, 1), 'ar');
+    expect(h.monthName).not.toMatch(/[A-Za-z]/);
+    const text = formatHijri(h, 'ar');
+    expect(text).toContain(h.monthName);
+    expect(text).not.toContain('Jumada');
+  });
+
   it('formats a Gregorian string containing the year', () => {
     const text = formatGregorian(new Date(2026, 11, 1), 'en');
     expect(text).toContain('2026');

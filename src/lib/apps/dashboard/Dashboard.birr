@@ -1,0 +1,198 @@
+<template>
+  <div class="dashboard">
+    <section class="grid">
+      <article class="card">
+        <h2 class="card-title">{{ hijriLabel }}</h2>
+        <p class="hijri-date">{{ hijriText }}</p>
+        <p class="gregorian-date">{{ gregorianLabel }}: {{ gregorianText }}</p>
+      </article>
+
+      <article class="card">
+        <h2 class="card-title">{{ nextLabel }}</h2>
+        <div birr:if="!next">
+          <p class="salah-count">{{ loadingLabel }}</p>
+        </div>
+        <div birr:if="next">
+          <p class="salah-name">{{ nextNameLabel }}</p>
+          <p class="salah-count" role="timer" aria-live="polite">{{ nextCountdown }}</p>
+          <p class="salah-time">{{ nextTime }}</p>
+        </div>
+        <p class="card-note">{{ locationNote }}</p>
+      </article>
+    </section>
+
+    <p class="welcome">{{ welcome }}</p>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { computePrayerTimes, fixHour, formatHours, METHODS } from '../../islamic/prayer-times';
+import { nextPrayerFrom, formatCountdown } from '../../islamic/next-prayer';
+import { toHijri, formatHijri, formatGregorian } from '../../islamic/hijri';
+import { locale, t } from '../../i18n';
+
+/* Makkah default until a user location lands in Settings (SPEC Section 9);
+   countdown math runs entirely in UTC hours so the duration is correct on
+   every device regardless of its own timezone. */
+const MAKKAH = { latitude: 21.4225, longitude: 39.8262, utcOffsetHours: 3 };
+
+export default {
+  name: 'Dashboard',
+  setup(ctx) {
+    const now = signal(new Date());
+
+    onMount(ctx, () => {
+      const id = setInterval(() => {
+        now.value = new Date();
+      }, 15000);
+      return () => clearInterval(id);
+    });
+
+    const hijriLabel = computed(() => t('date.hijri'));
+    const gregorianLabel = computed(() => t('date.gregorian'));
+    const nextLabel = computed(() => t('dashboard.nextPrayer'));
+    const loadingLabel = computed(() => t('dashboard.loading'));
+    const locationNote = computed(() => t('dashboard.locationNote'));
+    const welcome = computed(() => t('dashboard.welcome'));
+
+    const hijriText = computed(() => formatHijri(toHijri(now.value, locale()), locale()));
+    const gregorianText = computed(() => formatGregorian(now.value, locale()));
+
+    const utcTimes = computed(() =>
+      computePrayerTimes({
+        year: now.value.getFullYear(),
+        month: now.value.getMonth() + 1,
+        day: now.value.getDate(),
+        latitude: MAKKAH.latitude,
+        longitude: MAKKAH.longitude,
+        utcOffsetHours: 0,
+        method: METHODS.UMM_AL_QURA,
+        asrSchool: 'standard',
+        highLatitude: 'angle'
+      })
+    );
+
+    const nowUtcHours = computed(() => {
+      const d = now.value;
+      return d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    });
+
+    const next = computed(() => nextPrayerFrom(utcTimes.value, nowUtcHours.value));
+
+    const nextNameLabel = computed(() => {
+      const n = next.value;
+      return n ? t('prayer.' + n.name) : '';
+    });
+
+    const nextCountdown = computed(() => {
+      const n = next.value;
+      return n && !n.dayComplete ? formatCountdown(n.minutesUntil) : '';
+    });
+
+    const nextTime = computed(() => {
+      const n = next.value;
+      if (!n) return '';
+      const shown = fixHour(utcTimes.value[n.name] + MAKKAH.utcOffsetHours);
+      return formatHours(shown);
+    });
+
+    return {
+      hijriLabel, hijriText, gregorianLabel, gregorianText,
+      nextLabel, loadingLabel, next, nextNameLabel, nextCountdown, nextTime,
+      locationNote, welcome
+    };
+  }
+};
+</script>
+
+<style scoped>
+.dashboard {
+  padding: var(--sp-6);
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .dashboard {
+    padding: var(--sp-4);
+  }
+}
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4) var(--sp-6);
+}
+
+.card-title {
+  margin: 0 0 var(--sp-3) 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.hijri-date {
+  margin: 0;
+  font-size: var(--fs-display);
+  font-weight: 700;
+  color: var(--text-1);
+  line-height: 1.35;
+}
+
+.gregorian-date {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-3);
+}
+
+.salah-name {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.salah-count {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-display);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.salah-time {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-note {
+  margin: var(--sp-3) 0 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-1);
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.welcome {
+  margin: var(--sp-8) auto 0 auto;
+  max-width: 560px;
+  text-align: center;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+</style>

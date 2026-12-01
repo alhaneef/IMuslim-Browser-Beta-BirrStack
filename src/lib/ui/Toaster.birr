@@ -1,0 +1,103 @@
+<template>
+  <div class="toaster" aria-live="polite">
+    <div birr:for="toast in items" birr:key="toast.id" class="toast">
+      <div class="toast-body">
+        <p class="toast-title">{{ toast.title }}</p>
+        <p class="toast-text">{{ toast.text }}</p>
+      </div>
+      <button class="toast-dismiss" birr:on:click="dismiss(toast.id)" aria-label="{{ dismissLabel }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { dismissToast, toasts } from './toasts';
+import { t } from '../i18n';
+
+export default {
+  name: 'Toaster',
+  setup(ctx) {
+    const items = computed(() => toasts.value);
+    const dismissLabel = computed(() => t('common.dismiss'));
+
+    function dismiss(id) {
+      dismissToast(id);
+    }
+
+    onMount(ctx, () => {
+      return () => {
+        /* toasts clear themselves; nothing to dispose */
+      };
+    });
+
+    return { items, dismiss, dismissLabel };
+  }
+};
+</script>
+
+<style scoped>
+.toaster {
+  position: fixed;
+  inset-inline: 0;
+  bottom: var(--sp-4);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-4);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  max-width: 448px;
+  background: var(--surface-0);
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-3);
+  box-shadow: 0 8px 24px rgba(6, 8, 12, 0.14);
+}
+
+.toast-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.toast-title {
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.toast-text {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+
+.toast-dismiss {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-3);
+  padding: var(--sp-1);
+  border-radius: var(--radius-control);
+  transition: color var(--dur-state) var(--ease-standard);
+}
+
+.toast-dismiss:hover {
+  color: var(--text-1);
+}
+</style>

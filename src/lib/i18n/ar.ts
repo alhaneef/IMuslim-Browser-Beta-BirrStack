@@ -119,5 +119,7 @@ export const ar: Record<TranslationKey, string> = {
   'settings.about.protocol': 'بروتوكول العمل الأساسي',
 
   'date.hijri': 'هجري',
-  'date.gregorian': 'ميلادي'
+  'date.gregorian': 'ميلادي',
+
+  'common.dismiss': 'تجاهل'
 };
