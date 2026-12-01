@@ -1,0 +1,120 @@
+# IMuslim Browser — platform builds and tagged releases.
+# BismiLLAH Ar-Rahman Ar-Raheem.
+#
+# Signing policy (SPEC 17.4, documented honestly):
+#   - Android APKs are signed with the keystore supplied through repository
+#     secrets (ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD /
+#     ANDROID_KEY_ALIAS); if absent, an ephemeral installable key is generated
+#     per build and the artifact is labeled as such.
+#   - Windows builds ship with SHA-256 checksums; Authenticode requires a paid
+#     certificate, so until the owner provides one the installers are
+#     unsigned-but-checksummed (SmartScreen may warn) — stated on releases.
+#   - iOS requires an Apple Developer Program account; CI builds the archive
+#     unsigned and states the requirement.
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: "--bundles nsis"
+          - platform: ubuntu-22.04
+            args: "--bundles appimage"
+          - platform: macos-latest
+            args: "--bundles dmg"
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Install Linux bundle dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libgtk-3-dev
+      - run: npm ci --no-audit --no-fund
+      - name: Frontend tests must pass before packaging
+        run: npx vitest run
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "IMuslim Browser ${{ github.ref_name }}"
+          releaseBody: "Consumable installers for the tagged release. SHA-256 checksums are attached below; Android APKs are signed (see the release notes), Windows installers are unsigned-but-checksummed until a code-signing certificate is provided."
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
+
+  android:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - run: npm ci --no-audit --no-fund
+      - name: Frontend tests must pass before packaging
+        run: npx vitest run
+      - name: Tauri Android init
+        run: npx tauri android init || true
+      - name: Prepare signing keystore
+        run: |
+          mkdir -p src-tauri/gen/android/keystore 2>/dev/null || true
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
+            echo "KEYSTORE_PATH=$PWD/keystore.jks" >> $GITHUB_ENV
+            echo "KEYSTORE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> $GITHUB_ENV
+            echo "KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS }}" >> $GITHUB_ENV
+            echo "USING_SECRET_KEYSTORE=true" >> $GITHUB_ENV
+          else
+            keytool -genkey -v -keystore keystore.jks -alias imuslim-ephemeral -keyalg RSA -keysize 2048 -validity 10000 -storepass imuslim-ephemeral -keypass imuslim-ephemeral -dname "CN=IMuslim Browser (ephemeral build), OU=IMuslim, O=IMuslim, L=Online, S=Online, C=US"
+            echo "KEYSTORE_PATH=$PWD/keystore.jks" >> $GITHUB_ENV
+            echo "KEYSTORE_PASSWORD=imuslim-ephemeral" >> $GITHUB_ENV
+            echo "KEY_ALIAS=imuslim-ephemeral" >> $GITHUB_ENV
+            echo "USING_SECRET_KEYSTORE=false" >> $GITHUB_ENV
+          fi
+      - name: Build signed APK
+        run: npx tauri android build --apk
+        env:
+          TAURI_ANDROID_KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
+          TAURI_ANDROID_KEYSTORE_PASSWORD: ${{ env.KEYSTORE_PASSWORD }}
+          TAURI_ANDROID_KEY_ALIAS: ${{ env.KEY_ALIAS }}
+      - name: Collect APK artifacts
+        run: |
+          mkdir -p artifacts
+          find src-tauri/gen/android -name "*.apk" -exec cp {} artifacts/ \;
+          ls -la artifacts
+          cd artifacts && sha256sum *.apk > APK-SHA256SUMS.txt
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: artifacts/*

@@ -1,0 +1,59 @@
+# IMuslim Browser — CI gates (every push and PR to main).
+# BismiLLAH Ar-Rahman Ar-Raheem.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Unit + component + journey tests
+        run: npx vitest run
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: App build
+        run: npm run build
+      - name: Dataset integrity
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            import { createHash } from 'node:crypto';
+            const mf = JSON.parse(readFileSync('public/data/manifest.json', 'utf8'));
+            let ok = 0, bad = 0;
+            for (const ds of mf.datasets) {
+              for (const f of ds.files) {
+                const data = readFileSync('public/' + f.path);
+                if (createHash('sha256').update(data).digest('hex') === f.sha256 && data.length === f.bytes) ok += 1;
+                else { bad += 1; console.error('INTEGRITY FAIL:', f.path); }
+              }
+            }
+            console.log('dataset integrity: ' + ok + ' verified, ' + bad + ' failed');
+            if (bad > 0) process.exit(1);
+          "
+
+  rust-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Native core unit tests
+        working-directory: src-tauri
+        run: cargo test --lib
+      - name: Native core check
+        working-directory: src-tauri
+        run: cargo check
