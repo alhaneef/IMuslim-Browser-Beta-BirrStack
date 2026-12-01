@@ -163,4 +163,11 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Android root cause 2: the upstream Tauri v2 Gradle template carries NO signingConfig and no keystore environment variables — the previously assumed `TAURI_ANDROID_KEYSTORE_*` variables were consumed by nothing, so the APK would have shipped unsigned and non-installable. The workflow now injects an explicit `signingConfigs` block into the generated `build.gradle.kts` after `tauri android init`, driven by those environment variables (verified against the upstream template).
 - The stale queued tag run was cancelled; the tag will be re-pointed at the CI-green HEAD before the release builds run.
 
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Re-pointed v0.1.0: three further verified root causes fixed
+
+- Windows (vitest gate): the hijri benchmark (10,000 conversions) exceeded vitest's default 5,000 ms test timeout on the 2-core Windows runner (7s there; ~2.1s locally). The wall-clock timeout was the failure, not the per-operation bound (0.7 ms < 1 ms). All four benchmark tests now carry explicit 120 s timeouts; the per-operation and per-tab-byte assertions remain the real performance gates.
+- Desktop (tauri-action): adding `@tauri-apps/cli` to devDependencies switched the action to `npm run tauri ...`, but the conventional `"tauri": "tauri"` script was missing — "Missing script: tauri". Added per the standard Tauri v2 project layout.
+- Android (cargo, aarch64): `error[E0425]: cannot find function init in crate tauri_plugin_single_instance` — the plugin is desktop-only. The dependency is now target-gated (`[target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]`) and the registration is `#[cfg(desktop)]`-gated in `run()`, matching the official template pattern.
+- Gates re-run locally before committing: vitest 211/211 green, tsc clean, vite build green. The doomed queued macOS job of the failed run was cancelled.
+
 Astaghfirullaaha wa atoobu ilayh.
