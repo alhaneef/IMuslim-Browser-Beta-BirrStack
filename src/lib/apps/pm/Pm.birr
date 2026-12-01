@@ -2,62 +2,163 @@
   <div class="pm">
     <h1 class="page-title">{{ title }}</h1>
 
-    <section class="new-row">
-      <label class="sr-only" for="pm-project-name">{{ newProjectLabel }}</label>
-      <input id="pm-project-name" type="text" maxlength="120" value="{{ newProjectName }}" birr:on:input="onNewProjectInput" birr:on:keydown="onNewProjectKey" placeholder="{{ newProjectLabel }}" class="text-input" />
-      <button class="primary-btn" birr:on:click="createProject">{{ addLabel }}</button>
-    </section>
+    <div class="pm-tabs" role="tablist" aria-label="{{ title }}">
+      <button class="tab" birr:class="{ 'tab-on': isBoard }" birr:on:click="showBoard" role="tab" aria-selected="{{ isBoard }}">{{ boardLabel }}</button>
+      <button class="tab" birr:class="{ 'tab-on': isToday }" birr:on:click="showToday" role="tab" aria-selected="{{ isToday }}">{{ todayLabel }}</button>
+      <button class="tab" birr:class="{ 'tab-on': isFocus }" birr:on:click="showFocus" role="tab" aria-selected="{{ isFocus }}">{{ focusLabel }}</button>
+      <button class="tab" birr:class="{ 'tab-on': isInbox }" birr:on:click="showInbox" role="tab" aria-selected="{{ isInbox }}">{{ inboxViewLabel }}</button>
+      <button class="tab" birr:class="{ 'tab-on': isLedger }" birr:on:click="showLedger" role="tab" aria-selected="{{ isLedger }}">{{ ledgerLabel }}</button>
+      <button class="tab" birr:class="{ 'tab-on': isImport }" birr:on:click="showImport" role="tab" aria-selected="{{ isImport }}">{{ importLabel }}</button>
+    </div>
 
-    <p birr:if="noProjects" class="empty-note">{{ noProjectsLabel }}</p>
+    <!-- BOARD: projects with their tasks (journey-visible surface) -->
+    <section birr:if="isBoard">
+      <section class="new-row">
+        <label class="sr-only" for="pm-project-name">{{ newProjectLabel }}</label>
+        <input id="pm-project-name" type="text" maxlength="120" value="{{ newProjectName }}" birr:on:input="onNewProjectInput" birr:on:keydown="onNewProjectKey" placeholder="{{ newProjectLabel }}" class="text-input" />
+        <button class="primary-btn" birr:on:click="createProject">{{ addLabel }}</button>
+      </section>
 
-    <section class="projects">
-      <div birr:for="project in projectCards" birr:key="project.id" class="project-card" birr:class="{ 'project-done': project.status === 'done' }">
-        <div class="project-head">
-          <h2 class="project-name">{{ project.name }}</h2>
-          <span class="project-count">{{ project.open }} {{ tasksLabel }}</span>
+      <p birr:if="noProjects" class="empty-note">{{ noProjectsLabel }}</p>
+
+      <section class="projects">
+        <div birr:for="project in projectCards" birr:key="project.id" class="project-card" birr:class="{ 'project-done': project.status === 'done' }">
+          <div class="project-head">
+            <h2 class="project-name">{{ project.name }}</h2>
+            <span class="project-count">{{ project.open }} {{ tasksLabel }}</span>
+          </div>
+          <div class="status-row">
+            <button birr:for="s in statusOptions" birr:key="s.id" class="status-btn" birr:class="{ 'status-btn-on': project.status === s.id }" birr:on:click="setStatusFor(project.id, s.id)" aria-pressed="{{ project.status === s.id }}">{{ s.label }}</button>
+            <button class="ghost-btn danger" birr:on:click="removeProject(project.id)">{{ deleteLabel }}</button>
+          </div>
+          <div class="task-list">
+            <div birr:for="task in projectTasks(project.id)" birr:key="task.id" class="task">
+              <input type="checkbox" checked="{{ isDone(task.id) }}" birr:on:change="toggleTask(task.id)" class="task-check" aria-label="{{ isDone(task.id) ? markOpenLabel : markDoneLabel }}" />
+              <span class="task-title" birr:class="{ 'task-done': isDone(task.id) }">{{ taskTitle(task.id) }}</span>
+              <span class="task-meta">
+                <button class="chip" birr:class="{ 'chip-critical': isCritical(task.id) }" birr:on:click="cyclePriority(task.id)" title="{{ priorityLabel }}">{{ priorityLabelFor(task.id) }}</button>
+                <button class="chip" birr:on:click="cycleWindow(task.id)" title="{{ windowLabel }}">{{ windowLabelFor(task.id) }}</button>
+                <span class="chip chip-overdue" birr:if="isOverdue(task.id)">{{ overdueLabel }}</span>
+              </span>
+              <button class="ghost-btn" birr:on:click="removeTask(task.id)">{{ deleteLabel }}</button>
+            </div>
+          </div>
+          <div class="new-row task-new">
+            <label class="sr-only" for="task-{{ projectIdRaw(project.id) }}">{{ newTaskLabel }}</label>
+            <input id="{{ projectIdFor(project.id) }}" type="text" maxlength="200" birr:on:keydown="onTaskKeydown" placeholder="{{ newTaskLabel }}" class="text-input" />
+            <button class="primary-btn" birr:on:click="onTaskClick">{{ addLabel }}</button>
+          </div>
         </div>
-        <div class="status-row">
-          <button birr:for="s in statusOptions" birr:key="s.id" class="status-btn" birr:class="{ 'status-btn-on': project.status === s.id }" birr:on:click="setStatusFor(project.id, s.id)" aria-pressed="{{ project.status === s.id }}">{{ s.label }}</button>
-          <button class="ghost-btn danger" birr:on:click="removeProject(project.id)">{{ deleteLabel }}</button>
+      </section>
+
+      <section class="project-card inbox">
+        <div class="project-head">
+          <h2 class="project-name">{{ inboxLabel }}</h2>
+          <span class="project-count">{{ inboxCount }} {{ tasksLabel }}</span>
         </div>
         <div class="task-list">
-          <div birr:for="task in projectTasks(project.id)" birr:key="task.id" class="task">
+          <div birr:for="task in inboxItems" birr:key="task.id" class="task">
             <input type="checkbox" checked="{{ isDone(task.id) }}" birr:on:change="toggleTask(task.id)" class="task-check" aria-label="{{ isDone(task.id) ? markOpenLabel : markDoneLabel }}" />
             <span class="task-title" birr:class="{ 'task-done': isDone(task.id) }">{{ taskTitle(task.id) }}</span>
+            <span class="task-meta">
+              <button class="chip" birr:class="{ 'chip-critical': isCritical(task.id) }" birr:on:click="cyclePriority(task.id)" title="{{ priorityLabel }}">{{ priorityLabelFor(task.id) }}</button>
+              <button class="chip" birr:on:click="cycleWindow(task.id)" title="{{ windowLabel }}">{{ windowLabelFor(task.id) }}</button>
+              <span class="chip chip-overdue" birr:if="isOverdue(task.id)">{{ overdueLabel }}</span>
+            </span>
             <button class="ghost-btn" birr:on:click="removeTask(task.id)">{{ deleteLabel }}</button>
           </div>
         </div>
         <div class="new-row task-new">
-          <label class="sr-only" for="task-{{ project.id }}">{{ newTaskLabel }}</label>
-          <input id="{{ projectIdFor(project.id) }}" type="text" maxlength="200" birr:on:keydown="onTaskKeydown" placeholder="{{ newTaskLabel }}" class="text-input" />
+          <label class="sr-only" for="task-inbox">{{ newTaskLabel }}</label>
+          <input id="task-inbox" type="text" maxlength="200" birr:on:keydown="onTaskKeydown" placeholder="{{ newTaskLabel }}" class="text-input" />
           <button class="primary-btn" birr:on:click="onTaskClick">{{ addLabel }}</button>
         </div>
+      </section>
+    </section>
+
+    <!-- TODAY: the salah-aligned day view -->
+    <section birr:if="isToday" class="panel">
+      <div class="today-list">
+        <div birr:for="task in todayList" birr:key="task.id" class="task">
+          <input type="checkbox" checked="{{ isDone(task.id) }}" birr:on:change="toggleTask(task.id)" class="task-check" aria-label="{{ markDoneLabel }}" />
+          <span class="task-title">{{ task.title }}</span>
+          <span class="task-meta">
+            <button class="chip chip-priority-{{ task.priority }}" birr:on:click="startFocusFor(task.id)">{{ focusShortLabel }}</button>
+            <span class="chip" birr:if="task.salahWindow !== 'any'">{{ windowLabelFor(task.id) }}</span>
+            <span class="chip chip-overdue" birr:if="isOverdue(task.id)">{{ overdueLabel }}</span>
+          </span>
+        </div>
+        <p birr:if="todayEmpty" class="empty-note">{{ noTodayLabel }}</p>
       </div>
     </section>
 
-    <section class="project-card inbox">
-      <div class="project-head">
-        <h2 class="project-name">{{ inboxLabel }}</h2>
-        <span class="project-count">{{ inboxCount }} {{ tasksLabel }}</span>
+    <!-- FOCUS: one task, a session timer, honest Salah-Mode pause -->
+    <section birr:if="isFocus" class="panel focus-panel">
+      <p class="focus-task">{{ focusTaskTitle }}</p>
+      <p class="focus-timer" role="timer">{{ focusElapsed }}</p>
+      <p class="focus-note" birr:class="{ 'focus-paused': salahModeOn }" birr:if="sessionActive">{{ salahModeOn ? focusPausedLabel : focusRunningLabel }}</p>
+      <p class="focus-note" birr:if="focusDone">{{ focusDoneLabel }}</p>
+      <div class="ob-row focus-actions">
+        <button class="btn btn-solid" birr:if="!sessionActive && hasFocusTask" birr:on:click="startFocus">{{ startFocusLabel }}</button>
+        <button class="btn btn-hairline" birr:if="sessionActive" birr:on:click="endFocus">{{ endFocusLabel }}</button>
+        <button class="btn btn-hairline" birr:if="!sessionActive && hasFocusTask" birr:on:click="ledgerFromFocus">{{ ledgerLabel }}</button>
       </div>
+      <p class="empty-note" birr:if="!hasFocusTask">{{ noTodayLabel }}</p>
+    </section>
+
+    <!-- INBOX: triage view -->
+    <section birr:if="isInbox" class="panel">
       <div class="task-list">
         <div birr:for="task in inboxItems" birr:key="task.id" class="task">
-          <input type="checkbox" checked="{{ isDone(task.id) }}" birr:on:change="toggleTask(task.id)" class="task-check" aria-label="{{ isDone(task.id) ? markOpenLabel : markDoneLabel }}" />
+          <input type="checkbox" checked="{{ isDone(task.id) }}" birr:on:change="toggleTask(task.id)" class="task-check" aria-label="{{ markDoneLabel }}" />
           <span class="task-title" birr:class="{ 'task-done': isDone(task.id) }">{{ taskTitle(task.id) }}</span>
-          <button class="ghost-btn" birr:on:click="removeTask(task.id)">{{ deleteLabel }}</button>
+          <span class="task-meta">
+            <button class="chip" birr:on:click="startFocusFor(task.id)">{{ focusShortLabel }}</button>
+            <span class="chip chip-url" birr:if="hasUrl(task.id)">{{ referenceLabel }}</span>
+          </span>
         </div>
+        <p birr:if="inboxCount === 0" class="empty-note">{{ inboxEmptyNote }}</p>
       </div>
-      <div class="new-row task-new">
-        <label class="sr-only" for="task-inbox">{{ newTaskLabel }}</label>
-        <input id="task-inbox" type="text" maxlength="200" birr:on:keydown="onTaskKeydown" placeholder="{{ newTaskLabel }}" class="text-input" />
-        <button class="primary-btn" birr:on:click="onTaskClick">{{ addLabel }}</button>
+    </section>
+
+    <!-- LEDGER: barakah journal, Hijri-first -->
+    <section birr:if="isLedger" class="panel">
+      <p class="panel-desc">{{ ledgerDesc }}</p>
+      <div class="new-row">
+        <input class="text-input" type="text" maxlength="240" birr:model="ledgerText" placeholder="{{ ledgerPlaceholder }}" aria-label="{{ ledgerPlaceholder }}" />
+        <button class="primary-btn" birr:on:click="addLedgerEntryAction">{{ ledgerAddLabel }}</button>
       </div>
+      <div class="ledger-list">
+        <div birr:for="entry in ledgerItems" birr:key="entry.id" class="ledger-entry">
+          <span class="ledger-date">{{ entry.hijriDate }}</span>
+          <span class="ledger-text">{{ entry.text }}</span>
+          <button class="ghost-btn" birr:on:click="removeLedgerEntry(entry.id)">{{ deleteLabel }}</button>
+        </div>
+        <p birr:if="ledgerEmpty" class="empty-note">{{ ledgerEmptyLabel }}</p>
+      </div>
+    </section>
+
+    <!-- IMPORT: bring tasks in from other tools -->
+    <section birr:if="isImport" class="panel">
+      <p class="panel-desc">{{ importDesc }}</p>
+      <div class="import-row">
+        <label class="btn btn-hairline">
+          <input class="import-input" type="file" accept=".csv,text/csv" birr:on:change="importCsv" />
+          {{ importCsvLabel }}
+        </label>
+        <label class="btn btn-hairline">
+          <input class="import-input" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" birr:on:change="importMd" />
+          {{ importMdLabel }}
+        </label>
+      </div>
+      <p class="import-report" birr:if="hasImportReport">{{ importReport }}</p>
+      <p class="import-report import-error" birr:if="importFailed">{{ importFailedLabel }}</p>
     </section>
   </div>
 </template>
 
 <script>
-import { computed, signal } from 'birrstack-core';
+import { computed, onMount, signal } from 'birrstack-core';
 import {
   addProject,
   addTask,
@@ -65,16 +166,59 @@ import {
   deleteTask,
   pm,
   setProjectStatus,
-  toggleTask
+  setTaskPriority,
+  setTaskSalahWindow,
+  startSession,
+  endSession,
+  activeSession,
+  todayTasks,
+  toggleTask,
+  addLedgerEntry,
+  deleteLedgerEntry,
+  importTasks
 } from './pm-store';
+import { sortTasks, parseTasksCsv, parseTasksMarkdown } from './pm-schema';
 import { t } from '../../i18n';
+import { locale } from '../../i18n';
+import { toHijri, formatHijri } from '../../islamic/hijri';
+import { salahSettings } from '../salah/salah-store';
+import { pushToast } from '../../ui/toasts';
+
+const PRIORITY_CYCLE = ['normal', 'high', 'low', 'critical'];
+const WINDOW_CYCLE = ['any', 'day', 'night'];
 
 export default {
   name: 'Pm',
-  setup() {
+  setup(ctx) {
+    const view = signal('board');
     const newProjectName = signal('');
+    const ledgerText = signal('');
+    const importReportText = signal('');
+    const importFailedFlag = signal(false);
+    const focusDoneFlag = signal(false);
+    const nowTick = signal(Date.now());
+
+    onMount(ctx, () => {
+      const id = setInterval(() => {
+        nowTick.value = Date.now();
+      }, 15000);
+      return () => clearInterval(id);
+    });
 
     const title = computed(() => t('nav.projects'));
+    const boardLabel = computed(() => t('pm.board'));
+    const todayLabel = computed(() => t('pm.today'));
+    const focusLabel = computed(() => t('pm.focus'));
+    const inboxViewLabel = computed(() => t('pm.inboxView'));
+    const ledgerLabel = computed(() => t('pm.ledger'));
+    const importLabel = computed(() => t('pm.import'));
+    const isBoard = computed(() => view.value === 'board');
+    const isToday = computed(() => view.value === 'today');
+    const isFocus = computed(() => view.value === 'focus');
+    const isInbox = computed(() => view.value === 'inbox');
+    const isLedger = computed(() => view.value === 'ledger');
+    const isImport = computed(() => view.value === 'import');
+
     const newProjectLabel = computed(() => t('pm.projectName'));
     const newTaskLabel = computed(() => t('pm.newTask'));
     const addLabel = computed(() => t('pm.add'));
@@ -84,6 +228,26 @@ export default {
     const deleteLabel = computed(() => t('pm.delete'));
     const markDoneLabel = computed(() => t('pm.markDone'));
     const markOpenLabel = computed(() => t('pm.markOpen'));
+    const priorityLabel = computed(() => t('pm.priority'));
+    const windowLabel = computed(() => t('pm.salahWindow'));
+    const overdueLabel = computed(() => t('pm.overdue'));
+    const noTodayLabel = computed(() => t('pm.noToday'));
+    const focusShortLabel = computed(() => t('pm.startFocus'));
+    const startFocusLabel = computed(() => t('pm.startFocus'));
+    const endFocusLabel = computed(() => t('pm.markDone'));
+    const focusPausedLabel = computed(() => t('pm.focusPaused'));
+    const focusDoneLabel = computed(() => t('pm.focusDone'));
+    const focusRunningLabel = computed(() => t('pm.focusTimer'));
+    const ledgerDesc = computed(() => t('pm.ledgerDesc'));
+    const ledgerPlaceholder = computed(() => t('pm.ledgerEntry'));
+    const ledgerAddLabel = computed(() => t('pm.ledgerAdd'));
+    const ledgerEmptyLabel = computed(() => t('pm.ledgerEmpty'));
+    const importDesc = computed(() => t('pm.importDesc'));
+    const importCsvLabel = computed(() => t('pm.importCsv'));
+    const importMdLabel = computed(() => t('pm.importMd'));
+    const importFailedLabel = computed(() => t('pm.importFailed'));
+    const inboxEmptyNote = computed(() => t('pm.noToday'));
+    const referenceLabel = computed(() => t('pm.reference'));
 
     const statusOptions = computed(() => [
       { id: 'active', label: t('pm.status.active') },
@@ -98,28 +262,168 @@ export default {
         id: p.id,
         name: p.name,
         status: p.status,
-        statusClass: p.status === 'done' ? 'project-done' : '',
-        open: pm.value.tasks.filter((t) => t.projectId === p.id && !t.done).length
+        open: pm.value.tasks.filter((tk) => tk.projectId === p.id && !tk.done).length
       }))
     );
 
-    const inboxItems = computed(() => pm.value.tasks.filter((t) => t.projectId === ''));
-    const inboxCount = computed(() => inboxItems.value.filter((t) => !t.done).length);
+    const inboxItems = computed(() => pm.value.tasks.filter((tk) => tk.projectId === ''));
+    const inboxCount = computed(() => inboxItems.value.filter((tk) => !tk.done).length);
+
+    const todayList = computed(() => todayTasks(nowTick.value));
+    const todayEmpty = computed(() => todayList.value.length === 0);
+
+    const focusTaskId = signal('');
+    const hasFocusTask = computed(() => focusTaskId.value.length > 0);
+    const focusTaskTitle = computed(() => {
+      const task = pm.value.tasks.find((tk) => tk.id === focusTaskId.value);
+      return task ? task.title : t('pm.today');
+    });
+    const session = activeSession;
+    const sessionActive = computed(() => session.value !== null);
+    const salahModeOn = computed(() => salahSettings.value.salahModeEnabled === true);
+    const focusElapsed = computed(() => {
+      const active = session.value;
+      if (!active) return '0 ' + t('pm.minutes');
+      const minutes = Math.max(0, Math.round(((nowTick.value - active.startedAt) / 60000)));
+      return String(minutes) + ' ' + t('pm.minutes');
+    });
+    const focusDone = computed(() => focusDoneFlag.value);
+
+    const ledgerItems = computed(() =>
+      pm.value.ledger.map((e) => ({
+        id: e.id,
+        text: e.text,
+        hijriDate: e.hijriDate
+      }))
+    );
+    const ledgerEmpty = computed(() => pm.value.ledger.length === 0);
+    const hasImportReport = computed(() => importReportText.value.length > 0);
+    const importReport = computed(() => importReportText.value);
+    const importFailed = computed(() => importFailedFlag.value);
 
     /* Reactive per-task reads: keyed-list rows keep their DOM, so every cell
        must track the store itself (BIRRSTACK_IMPROVEMENTS 13). */
     function projectTasks(projectId) {
-      return pm.value.tasks.filter((t) => t.projectId === projectId);
+      return sortTasks(
+        pm.value.tasks.filter((tk) => tk.projectId === projectId && !tk.done),
+        nowTick.value
+      );
+    }
+
+    function taskById(id) {
+      return pm.value.tasks.find((tk) => tk.id === id) ?? null;
     }
 
     function isDone(id) {
-      const task = pm.value.tasks.find((t) => t.id === id);
+      const task = taskById(id);
       return task ? task.done : false;
     }
 
     function taskTitle(id) {
-      const task = pm.value.tasks.find((t) => t.id === id);
+      const task = taskById(id);
       return task ? task.title : '';
+    }
+
+    function priorityLabelFor(id) {
+      const task = taskById(id);
+      return task ? t('pm.priority.' + task.priority) : '';
+    }
+
+    function windowLabelFor(id) {
+      const task = taskById(id);
+      return task ? t('pm.window.' + task.salahWindow) : '';
+    }
+
+    function isCritical(id) {
+      const task = taskById(id);
+      return task ? task.priority === 'critical' : false;
+    }
+
+    function isOverdue(id) {
+      const task = taskById(id);
+      if (!task || task.done || task.dueAt === undefined) return false;
+      return task.dueAt < nowTick.value;
+    }
+
+    function hasUrl(id) {
+      const task = taskById(id);
+      return task ? typeof task.url === 'string' && task.url.length > 0 : false;
+    }
+
+    function cyclePriority(id) {
+      const task = taskById(id);
+      if (!task) return;
+      const idx = PRIORITY_CYCLE.indexOf(task.priority);
+      setTaskPriority(id, PRIORITY_CYCLE[(idx + 1) % PRIORITY_CYCLE.length]);
+    }
+
+    function cycleWindow(id) {
+      const task = taskById(id);
+      if (!task) return;
+      const idx = WINDOW_CYCLE.indexOf(task.salahWindow);
+      setTaskSalahWindow(id, WINDOW_CYCLE[(idx + 1) % WINDOW_CYCLE.length]);
+    }
+
+    function startFocusFor(id) {
+      focusTaskId.value = id;
+      focusDoneFlag.value = false;
+      startSession(id);
+      view.value = 'focus';
+    }
+
+    function startFocus() {
+      focusDoneFlag.value = false;
+      startSession(focusTaskId.value || (todayList.value[0] ? todayList.value[0].id : ''));
+    }
+
+    function endFocus() {
+      const active = session.value;
+      if (!active) return;
+      endSession(active.id, salahSettings.value.salahModeEnabled === true);
+      focusDoneFlag.value = true;
+      pushToast(t('pm.focus'), t('pm.focusDone'));
+    }
+
+    function ledgerFromFocus() {
+      view.value = 'ledger';
+    }
+
+    function addLedgerEntryAction() {
+      const text = ledgerText.value.trim();
+      if (text.length === 0) return;
+      const hijriDate = formatHijri(toHijri(new Date(), locale()), locale());
+      addLedgerEntry('', text, hijriDate);
+      ledgerText.value = '';
+    }
+
+    function removeLedgerEntry(id) {
+      deleteLedgerEntry(id);
+    }
+
+    async function handleImport(file, parser) {
+      if (!file) return;
+      importFailedFlag.value = false;
+      try {
+        const text = String(await file.text()).slice(0, 5 * 1024 * 1024);
+        const parsed = parser(text);
+        const result = importTasks(parsed);
+        importReportText.value = t('pm.importReport')
+          .replace('{read}', String(parsed.read))
+          .replace('{kept}', String(result.kept))
+          .replace('{skipped}', String(parsed.skipped));
+      } catch {
+        importFailedFlag.value = true;
+      }
+    }
+
+    function importCsv(e) {
+      const input = e.target;
+      handleImport(input.files && input.files[0], parseTasksCsv);
+    }
+
+    function importMd(e) {
+      const input = e.target;
+      handleImport(input.files && input.files[0], parseTasksMarkdown);
     }
 
     function onNewProjectInput(e) {
@@ -149,6 +453,10 @@ export default {
        BIRRSTACK_IMPROVEMENTS 12). */
     function projectIdFor(projectId) {
       return projectId === '' ? 'task-inbox' : 'task-' + projectId;
+    }
+
+    function projectIdRaw(projectId) {
+      return projectId;
     }
 
     /* One bare keydown handler; the element id carries the project id
@@ -181,14 +489,50 @@ export default {
       deleteTask(id);
     }
 
+    function showBoard() {
+      view.value = 'board';
+    }
+
+    function showToday() {
+      view.value = 'today';
+    }
+
+    function showFocus() {
+      view.value = 'focus';
+    }
+
+    function showInbox() {
+      view.value = 'inbox';
+    }
+
+    function showLedger() {
+      view.value = 'ledger';
+    }
+
+    function showImport() {
+      view.value = 'import';
+    }
+
     return {
-      title, newProjectLabel, newTaskLabel, addLabel, noProjectsLabel, inboxLabel,
+      title, boardLabel, todayLabel, focusLabel, inboxViewLabel, ledgerLabel, importLabel,
+      isBoard, isToday, isFocus, isInbox, isLedger, isImport,
+      newProjectLabel, newTaskLabel, addLabel, noProjectsLabel, inboxLabel,
       tasksLabel, deleteLabel, markDoneLabel, markOpenLabel,
+      priorityLabel, windowLabel, overdueLabel, noTodayLabel,
+      focusShortLabel, startFocusLabel, endFocusLabel, focusPausedLabel, focusDoneLabel, focusRunningLabel,
+      ledgerDesc, ledgerPlaceholder, ledgerAddLabel, ledgerEmptyLabel,
+      importDesc, importCsvLabel, importMdLabel, importFailedLabel, inboxEmptyNote, referenceLabel,
       newProjectName, statusOptions, noProjects, projectCards, inboxItems, inboxCount,
-      projectTasks, isDone, taskTitle,
+      todayList, todayEmpty, hasFocusTask, focusTaskTitle, sessionActive, salahModeOn,
+      focusElapsed, focusDone, ledgerItems, ledgerEmpty, ledgerText,
+      hasImportReport, importReport, importFailed,
+      projectTasks, isDone, taskTitle, priorityLabelFor, windowLabelFor, isCritical, isOverdue, hasUrl,
+      cyclePriority, cycleWindow, startFocusFor, startFocus, endFocus, ledgerFromFocus,
+      addLedgerEntryAction, removeLedgerEntry, importCsv, importMd,
       onNewProjectInput, createProject, onNewProjectKey,
-      projectIdFor, createTaskFor, onTaskKeydown, onTaskClick, setStatusFor,
-      setProjectStatus, removeProject, toggleTask, removeTask
+      projectIdFor, projectIdRaw, onTaskKeydown, onTaskClick, setStatusFor,
+      removeProject, toggleTask, removeTask,
+      showBoard, showToday, showFocus, showInbox, showLedger, showImport
     };
   }
 };
@@ -196,7 +540,7 @@ export default {
 
 <style scoped>
 .pm {
-  max-width: 768px;
+  max-width: 820px;
   margin: 0 auto;
   padding: var(--sp-6) var(--sp-4) var(--sp-12);
   width: 100%;
@@ -207,6 +551,44 @@ export default {
   font-size: var(--fs-title);
   font-weight: 700;
   color: var(--text-1);
+}
+
+.pm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+
+.tab {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  min-height: 32px;
+}
+
+.tab-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.panel {
+  margin-top: var(--sp-4);
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+}
+
+.panel-desc {
+  margin: 0 0 var(--sp-3) 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
 }
 
 .new-row {
@@ -344,6 +726,7 @@ export default {
 .task {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-2);
   border: 1px solid var(--border-1);
   background: var(--surface-0);
@@ -368,12 +751,138 @@ export default {
   color: var(--text-3);
 }
 
+.task-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.chip {
+  border: 1px solid var(--border-1);
+  background: var(--surface-2);
+  color: var(--text-2);
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  min-height: 24px;
+}
+
+.chip-critical {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.chip-overdue {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border-color: transparent;
+}
+
+.chip-url {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: transparent;
+}
+
 .task-new {
   margin-top: var(--sp-3);
 }
 
 .inbox {
   margin-top: var(--sp-6);
+}
+
+.focus-panel {
+  text-align: center;
+  padding: var(--sp-8) var(--sp-4);
+}
+
+.focus-task {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.focus-timer {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-display);
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-note {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.focus-paused {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.focus-actions {
+  margin-top: var(--sp-4);
+  justify-content: center;
+}
+
+.ob-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.ledger-list {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ledger-entry {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  border-bottom: 1px solid var(--border-1);
+  padding-bottom: var(--sp-2);
+}
+
+.ledger-date {
+  flex-shrink: 0;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.ledger-text {
+  flex: 1;
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+
+.import-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.import-input {
+  display: none;
+}
+
+.import-report {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--accent-strong);
+}
+
+.import-error {
+  color: var(--danger);
 }
 
 .sr-only {
