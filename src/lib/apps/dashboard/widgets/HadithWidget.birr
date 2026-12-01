@@ -68,7 +68,8 @@ export default {
         const entry = pickWithoutRepeat(collection.hadiths, recent);
         recent = pushRecent(recent, entry, NO_REPEAT_WINDOW);
         hadith.value = entry;
-      } catch {
+      } catch (err) {
+        console.error('widget draw failed', err);
         failed.value = true;
       }
     }

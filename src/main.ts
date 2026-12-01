@@ -10,11 +10,13 @@ import { mount } from 'birrstack-core';
 import App from './App.birr';
 import { installRouter } from './lib/core/router';
 import { initSettings } from './lib/stores/settings';
+import { initCapabilities } from './lib/core/capabilities';
 import './styles/tokens.css';
 import './styles/base.css';
 
 installRouter();
 initSettings();
+initCapabilities();
 
 const host = document.getElementById('app');
 if (!host) {

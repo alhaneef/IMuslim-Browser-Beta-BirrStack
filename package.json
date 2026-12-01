@@ -13,7 +13,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "birrstack-core": "^0.1.4"
+    "birrstack-core": "^0.1.4",
+    "birrstack-emulator": "^0.1.1",
+    "birrstack-native": "^0.1.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

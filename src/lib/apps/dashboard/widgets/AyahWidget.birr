@@ -72,7 +72,8 @@ export default {
         const data = await loadSurah(chosen);
         ayahIndex.value = Math.floor(Math.random() * data.ayahs.length);
         surah.value = data;
-      } catch {
+      } catch (err) {
+        console.error('widget draw failed', err);
         failed.value = true;
       }
     }

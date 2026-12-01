@@ -123,7 +123,32 @@ export const en = {
 
   'common.dismiss': 'Dismiss',
 
-  'adhkar.repeatTimes': 'Say it {count} times'
+  'adhkar.repeatTimes': 'Say it {count} times',
+
+  'khatm.progress': 'Progress',
+  'khatm.pagesRead': '{read} of 604 pages',
+  'khatm.remaining': '{remaining} pages remaining',
+  'khatm.todaysPlan': "Today's plan",
+  'khatm.plannedToday': 'Planned today',
+  'khatm.readToday': 'Read today',
+  'khatm.pagesPerDay': 'Pages per day',
+  'khatm.nextAssignment': 'Next assignment',
+  'khatm.noAssignment': 'The whole mushaf has been read. Adjust the plan to begin again.',
+  'khatm.markRead': 'Mark read',
+  'khatm.fromPage': 'From page',
+  'khatm.toPage': 'To page',
+  'khatm.azm': 'Azm mode',
+  'khatm.azmDesc': 'Strict resolve: missed pages become debt that is drawn first; the streak counts days with zero debt and is never reset by the software.',
+  'khatm.streak': 'Azm streak (days)',
+  'khatm.debt': 'Debt (pages)',
+  'khatm.anchors': 'Anchors',
+  'khatm.anchorMorning': 'Morning',
+  'khatm.anchorEvening': 'Evening',
+  'khatm.anchorNewTab': 'New tab',
+  'khatm.anchorNewWindow': 'New window',
+  'khatm.anchorAppLaunch': 'App launch',
+  'khatm.anchorPages': 'Pages',
+  'khatm.hijriDay': 'Hijri day'
 } as const;
 
 export type TranslationKey = keyof typeof en;

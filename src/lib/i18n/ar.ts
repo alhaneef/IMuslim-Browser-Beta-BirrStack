@@ -123,5 +123,30 @@ export const ar: Record<TranslationKey, string> = {
 
   'common.dismiss': 'تجاهل',
 
-  'adhkar.repeatTimes': 'تُقال {count} مِرَّاتٍ'
+  'adhkar.repeatTimes': 'تُقال {count} مِرَّاتٍ',
+
+  'khatm.progress': 'التقدم',
+  'khatm.pagesRead': '{read} من 604 صفحات',
+  'khatm.remaining': 'تبقّى {remaining} صفحات',
+  'khatm.todaysPlan': 'خطة اليوم',
+  'khatm.plannedToday': 'المخطط لليوم',
+  'khatm.readToday': 'قُرئ اليوم',
+  'khatm.pagesPerDay': 'صفحات في اليوم',
+  'khatm.nextAssignment': 'الوضع التالي',
+  'khatm.noAssignment': 'قُرئ المصحف كاملًا. عدّل الخطة للبدء من جديد.',
+  'khatm.markRead': 'تحديد كمقروء',
+  'khatm.fromPage': 'من صفحة',
+  'khatm.toPage': 'إلى صفحة',
+  'khatm.azm': 'وضع العزم',
+  'khatm.azmDesc': 'عزم صارم: الصفحات الفائتة تصير دينًا يُستحق أولًا، والسلسلة تُحتسب بالأيام الخالية من الدين ولا يُعيدها البرنامج أبدًا.',
+  'khatm.streak': 'سلسلة العزم (أيام)',
+  'khatm.debt': 'الدين (صفحات)',
+  'khatm.anchors': 'المواقيت',
+  'khatm.anchorMorning': 'الصباح',
+  'khatm.anchorEvening': 'المساء',
+  'khatm.anchorNewTab': 'تبويب جديد',
+  'khatm.anchorNewWindow': 'نافذة جديدة',
+  'khatm.anchorAppLaunch': 'تشغيل التطبيق',
+  'khatm.anchorPages': 'صفحات',
+  'khatm.hijriDay': 'اليوم الهجري'
 };

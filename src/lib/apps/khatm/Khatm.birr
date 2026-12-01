@@ -1,0 +1,309 @@
+<template>
+  <div class="khatm">
+    <h1 class="page-title">{{ title }}</h1>
+
+    <section class="card">
+      <h2 class="card-title">{{ progressTitle }}</h2>
+      <p class="progress-percent">{{ percentText }}</p>
+      <p class="progress-line">{{ pagesReadText }}</p>
+      <p class="progress-line muted">{{ remainingText }}</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ todaysTitle }}</h2>
+      <p class="day-key">{{ hijriDayLabel }}: {{ dayKey }}</p>
+      <p class="progress-line">{{ plannedLabel }}: {{ plannedToday }} - {{ readLabel }}: {{ readToday }}</p>
+      <div class="mark-row">
+        <label class="mark-field" for="khatm-from">
+          <span class="mark-label">{{ fromLabel }}</span>
+          <input id="khatm-from" type="number" min="1" max="604" birr:value="{{ fromPage }}" birr:on:change="onFromChange" class="mark-input" />
+        </label>
+        <label class="mark-field" for="khatm-to">
+          <span class="mark-label">{{ toLabel }}</span>
+          <input id="khatm-to" type="number" min="1" max="604" birr:value="{{ toPage }}" birr:on:change="onToChange" class="mark-input" />
+        </label>
+        <button class="mark-btn" birr:on:click="markTodayRead">{{ markLabel }}</button>
+      </div>
+      <p birr:if="markFeedback" class="mark-feedback" aria-live="polite">{{ markFeedback }}</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ nextTitle }}</h2>
+      <p birr:if="!assignmentText" class="progress-line muted">{{ noneLabel }}</p>
+      <p birr:if="assignmentText" class="progress-line">{{ assignmentText }}</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ azmTitle }}</h2>
+      <p class="section-desc">{{ azmDesc }}</p>
+      <label class="mode-row" for="khatm-azm">
+        <input id="khatm-azm" type="checkbox" birr:checked="{{ azmOn }}" birr:on:change="onAzmToggle" />
+        <span>{{ azmTitle }}</span>
+      </label>
+      <p class="progress-line">{{ streakLabel }}: {{ streak }}</p>
+      <p class="progress-line">{{ debtLabel }}: {{ debt }}</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ anchorsTitle }}</h2>
+      <p class="section-desc">{{ pagesPerDayLabel }}: {{ pagesPerDay }}</p>
+      <div birr:for="anchor in anchors" birr:key="anchor.kind" class="anchor-row">
+        <span class="anchor-name">{{ anchor.label }}</span>
+        <span class="anchor-pages">{{ anchor.pages }} {{ pagesLabel }}</span>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { assignmentForAnchor, progress, markRead, setAzm, khatm } from './khatm-store';
+import { toHijri } from '../../islamic/hijri';
+import { t } from '../../i18n';
+
+const ANCHOR_KEYS = {
+  morning: 'khatm.anchorMorning',
+  evening: 'khatm.anchorEvening',
+  newTab: 'khatm.anchorNewTab',
+  newWindow: 'khatm.anchorNewWindow',
+  appLaunch: 'khatm.anchorAppLaunch'
+};
+
+export default {
+  name: 'Khatm',
+  setup(ctx) {
+    const fromPage = signal(1);
+    const toPage = signal(10);
+    const markFeedback = signal('');
+
+    const title = computed(() => t('nav.khatm'));
+    const progressTitle = computed(() => t('khatm.progress'));
+    const todaysTitle = computed(() => t('khatm.todaysPlan'));
+    const nextTitle = computed(() => t('khatm.nextAssignment'));
+    const azmTitle = computed(() => t('khatm.azm'));
+    const azmDesc = computed(() => t('khatm.azmDesc'));
+    const anchorsTitle = computed(() => t('khatm.anchors'));
+    const pagesPerDayLabel = computed(() => t('khatm.pagesPerDay'));
+    const hijriDayLabel = computed(() => t('khatm.hijriDay'));
+    const plannedLabel = computed(() => t('khatm.plannedToday'));
+    const readLabel = computed(() => t('khatm.readToday'));
+    const fromLabel = computed(() => t('khatm.fromPage'));
+    const toLabel = computed(() => t('khatm.toPage'));
+    const markLabel = computed(() => t('khatm.markRead'));
+    const streakLabel = computed(() => t('khatm.streak'));
+    const debtLabel = computed(() => t('khatm.debt'));
+    const noneLabel = computed(() => t('khatm.noAssignment'));
+    const pagesLabel = computed(() => t('khatm.anchorPages'));
+
+    const percentText = computed(() => progress.value.percent + '%');
+    const pagesReadText = computed(() => t('khatm.pagesRead', { read: progress.value.pagesRead }));
+    const remainingText = computed(() => t('khatm.remaining', { remaining: progress.value.pagesRemaining }));
+
+    const dayKey = computed(() => {
+      const h = toHijri(new Date());
+      return h.year + '-' + String(h.month).padStart(2, '0') + '-' + String(h.day).padStart(2, '0');
+    });
+
+    const plannedToday = computed(() => {
+      const ledger = khatm.value.ledgers[dayKey.value];
+      return ledger ? ledger.plannedPages : khatm.value.plan.pagesPerDay;
+    });
+
+    const readToday = computed(() => {
+      const ledger = khatm.value.ledgers[dayKey.value];
+      return ledger ? ledger.readPages : 0;
+    });
+
+    const assignmentText = computed(() => {
+      const a = assignmentForAnchor('morning', khatm.value.plan.pagesPerDay);
+      return a ? a.fromPage + ' - ' + a.toPage : '';
+    });
+
+    const azmOn = computed(() => khatm.value.plan.azm);
+    const streak = computed(() => khatm.value.streak);
+    const debt = computed(() => khatm.value.debt);
+    const pagesPerDay = computed(() => khatm.value.plan.pagesPerDay);
+
+    const anchors = computed(() =>
+      khatm.value.plan.anchors.map((a) => ({
+        kind: a.kind,
+        pages: a.pages,
+        label: t(ANCHOR_KEYS[a.kind] ?? 'khatm.anchorMorning')
+      }))
+    );
+
+    function onFromChange(e) {
+      const v = Number(e.target.value);
+      if (Number.isInteger(v) && v >= 1 && v <= 604) fromPage.value = v;
+    }
+
+    function onToChange(e) {
+      const v = Number(e.target.value);
+      if (Number.isInteger(v) && v >= 1 && v <= 604) toPage.value = v;
+    }
+
+    function markTodayRead() {
+      const from = Math.max(1, fromPage.value);
+      const to = Math.min(604, Math.max(fromPage.value, toPage.value));
+      markRead(from, to, dayKey.value);
+      markFeedback.value = from + ' - ' + to;
+    }
+
+    function onAzmToggle(e) {
+      setAzm(e.target.checked);
+    }
+
+    return {
+      title, progressTitle, todaysTitle, nextTitle, azmTitle, azmDesc, anchorsTitle,
+      pagesPerDayLabel, hijriDayLabel, plannedLabel, readLabel, fromLabel, toLabel,
+      markLabel, streakLabel, debtLabel, noneLabel, pagesLabel,
+      percentText, pagesReadText, remainingText, dayKey, plannedToday, readToday,
+      assignmentText, azmOn, streak, debt, pagesPerDay, anchors,
+      fromPage, toPage, markFeedback, onFromChange, onToChange, markTodayRead, onAzmToggle
+    };
+  }
+};
+</script>
+
+<style scoped>
+.khatm {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.card {
+  margin-top: var(--sp-4);
+}
+
+.card-title {
+  margin: 0 0 var(--sp-3) 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.progress-percent {
+  margin: 0;
+  font-size: var(--fs-display);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.progress-line {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+
+.progress-line.muted {
+  color: var(--text-3);
+}
+
+.day-key {
+  margin: 0 0 var(--sp-1) 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.section-desc {
+  margin: 0 0 var(--sp-3) 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.mark-row {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+
+.mark-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.mark-label {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.mark-input {
+  margin-top: var(--sp-1);
+  height: 36px;
+  width: 110px;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-secondary);
+}
+
+.mark-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.mark-btn {
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #ffffff;
+  padding-inline: var(--sp-4);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.mark-btn:hover {
+  background: var(--accent-strong);
+}
+
+.mark-feedback {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--accent);
+}
+
+.mode-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+  margin-bottom: var(--sp-2);
+}
+
+.anchor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border-1);
+}
+
+.anchor-name {
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+
+.anchor-pages {
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+</style>

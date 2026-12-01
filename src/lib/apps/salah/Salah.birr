@@ -1,0 +1,527 @@
+<template>
+  <div class="salah">
+    <h1 class="page-title">{{ title }}</h1>
+
+    <section class="countdown card">
+      <p class="countdown-note">{{ nextLabel }}</p>
+      <div birr:if="!dayComplete">
+        <p class="countdown-name">{{ nextName }}</p>
+        <p class="countdown-time" role="timer" aria-live="polite">{{ nextCountdown }}</p>
+        <p class="countdown-adhan">{{ nextAdhan }}</p>
+      </div>
+      <div birr:if="dayComplete">
+        <p class="countdown-name">{{ fajrLabel }}</p>
+        <p class="countdown-adhan">{{ fajrTime }}</p>
+      </div>
+      <p class="countdown-loc">{{ locationLabel }}</p>
+    </section>
+
+    <section class="timetable-wrap" aria-label="{{ timetableLabel }}">
+      <div class="table-scroll">
+        <table class="timetable">
+          <thead>
+            <tr class="tt-head">
+              <th class="tt-h tt-h-start">{{ prayerLabel }}</th>
+              <th class="tt-h tt-h-end">{{ adhanLabel }}</th>
+              <th class="tt-h tt-h-end">{{ iqamahLabel }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr birr:for="row in rowItems" birr:key="row.name" class="tt-row {{ row.active ? 'tt-row-active' : '' }}">
+              <td class="tt-cell tt-cell-start">{{ row.label }}</td>
+              <td class="tt-cell tt-cell-end">{{ row.adhan }}</td>
+              <td class="tt-cell tt-cell-end">{{ row.iqamah }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-label="{{ offsetsTitle }}">
+      <h2 class="section-title">{{ offsetsTitle }}</h2>
+      <p class="section-desc">{{ offsetsDesc }}</p>
+      <div class="offset-grid">
+        <label birr:for="p in salahPrayers" birr:key="p" class="offset-item" for="iqamah-{{ p }}">
+          <span class="offset-label">{{ prayerName(p) }}</span>
+          <input
+            id="iqamah-{{ p }}"
+            type="number"
+            min="0"
+            max="120"
+            birr:value="{{ offsetFor(p) }}"
+            birr:on:change="offsetChanged"
+            class="offset-input"
+          />
+        </label>
+      </div>
+    </section>
+
+    <section class="section" aria-label="{{ calcTitle }}">
+      <h2 class="section-title">{{ calcTitle }}</h2>
+      <div class="calc-grid">
+        <label class="calc-item" for="salah-method">
+          <span class="offset-label">{{ methodLabel }}</span>
+          <select id="salah-method" birr:value="{{ methodValue }}" birr:on:change="onMethodChange" class="calc-input">
+            <option birr:for="m in methodOptions" birr:key="m.id" value="{{ m.id }}">{{ m.label }}</option>
+          </select>
+        </label>
+        <label class="calc-item" for="salah-school">
+          <span class="offset-label">{{ schoolLabel }}</span>
+          <select id="salah-school" birr:value="{{ schoolValue }}" birr:on:change="onSchoolChange" class="calc-input">
+            <option value="standard">{{ schoolStandard }}</option>
+            <option value="hanafi">{{ schoolHanafi }}</option>
+          </select>
+        </label>
+        <label class="calc-item" for="salah-highlat">
+          <span class="offset-label">{{ highLatLabel }}</span>
+          <select id="salah-highlat" birr:value="{{ highLatValue }}" birr:on:change="onHighLatChange" class="calc-input">
+            <option birr:for="hl in highLatOptions" birr:key="hl.id" value="{{ hl.id }}">{{ hl.label }}</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="section" aria-label="{{ locationTitle }}">
+      <h2 class="section-title">{{ locationTitle }}</h2>
+      <div class="loc-grid">
+        <label class="calc-item" for="loc-label">
+          <span class="offset-label">{{ labelLabel }}</span>
+          <input id="loc-label" type="text" maxlength="80" birr:value="{{ locLabelText }}" birr:on:change="onLabelChange" class="calc-input" />
+        </label>
+        <label class="calc-item" for="loc-lat">
+          <span class="offset-label">{{ latLabel }}</span>
+          <input id="loc-lat" type="number" min="-90" max="90" step="0.0001" birr:value="{{ locLatText }}" birr:on:change="onLatChange" class="calc-input" />
+        </label>
+        <label class="calc-item" for="loc-lng">
+          <span class="offset-label">{{ lngLabel }}</span>
+          <input id="loc-lng" type="number" min="-180" max="180" step="0.0001" birr:value="{{ locLngText }}" birr:on:change="onLngChange" class="calc-input" />
+        </label>
+        <label class="calc-item" for="loc-utc">
+          <span class="offset-label">{{ utcLabel }}</span>
+          <input id="loc-utc" type="number" min="-12" max="14" step="0.5" birr:value="{{ locUtcText }}" birr:on:change="onUtcChange" class="calc-input" />
+        </label>
+      </div>
+    </section>
+
+    <section class="section card">
+      <h2 class="section-title">{{ salahModeTitle }}</h2>
+      <p class="section-desc">{{ salahModeDesc }}</p>
+      <label class="mode-row" for="salah-mode-enabled">
+        <input id="salah-mode-enabled" type="checkbox" birr:checked="{{ salahModeOn }}" birr:on:change="onModeToggle" />
+        <span>{{ salahModeEnabledLabel }}</span>
+      </label>
+    </section>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { computePrayerTimes, fixHour, formatHours, METHODS } from '../../islamic/prayer-times';
+import { nextPrayerFrom, PRAYER_ORDER, formatCountdown } from '../../islamic/next-prayer';
+import { formatTriggerHours, triggerHours } from '../../islamic/salah-mode';
+import { t } from '../../i18n';
+import {
+  salahSettings,
+  setAsrSchool,
+  setHighLatitude,
+  setIqamahOffset,
+  setLocation,
+  setMethod,
+  setSalahModeEnabled
+} from './salah-store';
+
+const SALAH_PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const METHOD_OPTIONS = [
+  { id: 'MWL', label: 'Muslim World League' },
+  { id: 'ISNA', label: 'ISNA' },
+  { id: 'EGYPT', label: 'Egyptian General Authority' },
+  { id: 'UMM_AL_QURA', label: 'Umm al-Qura (Makkah)' },
+  { id: 'KARACHI', label: 'University of Islamic Sciences, Karachi' },
+  { id: 'SINGAPORE', label: 'Majlis Ugama Islam Singapura' }
+];
+const HIGH_LAT_OPTIONS = [
+  { id: 'angle', key: 'salah.highLatAngle' },
+  { id: 'middle', key: 'salah.highLatMiddle' },
+  { id: 'seventh', key: 'salah.highLatSeventh' },
+  { id: 'none', key: 'salah.highLatNone' }
+];
+
+export default {
+  name: 'Salah',
+  setup(ctx) {
+    const now = signal(new Date());
+
+    onMount(ctx, () => {
+      const id = setInterval(() => {
+        now.value = new Date();
+      }, 15000);
+      return () => clearInterval(id);
+    });
+
+    const title = computed(() => t('nav.salah'));
+    const nextLabel = computed(() => t('dashboard.nextPrayer'));
+    const fajrLabel = computed(() => t('prayer.fajr'));
+    const timetableLabel = computed(() => t('salah.timetable'));
+    const prayerLabel = computed(() => t('salah.prayer'));
+    const adhanLabel = computed(() => t('salah.adhan'));
+    const iqamahLabel = computed(() => t('salah.iqamah'));
+    const offsetsTitle = computed(() => t('salah.offsetsTitle'));
+    const offsetsDesc = computed(() => t('salah.offsetsDesc'));
+    const calcTitle = computed(() => t('salah.calcTitle'));
+    const methodLabel = computed(() => t('salah.method'));
+    const schoolLabel = computed(() => t('salah.asrSchool'));
+    const schoolStandard = computed(() => t('salah.asrStandard'));
+    const schoolHanafi = computed(() => t('salah.asrHanafi'));
+    const highLatLabel = computed(() => t('salah.highLat'));
+    const locationTitle = computed(() => t('salah.location'));
+    const labelLabel = computed(() => t('salah.label'));
+    const latLabel = computed(() => t('salah.lat'));
+    const lngLabel = computed(() => t('salah.lng'));
+    const utcLabel = computed(() => t('salah.utc'));
+    const salahModeTitle = computed(() => t('salah.salahMode'));
+    const salahModeDesc = computed(() => t('salah.salahModeDesc'));
+    const salahModeEnabledLabel = computed(() => t('salah.salahModeEnabled'));
+
+    const utcTimes = computed(() =>
+      computePrayerTimes({
+        year: now.value.getFullYear(),
+        month: now.value.getMonth() + 1,
+        day: now.value.getDate(),
+        latitude: salahSettings.value.location.latitude,
+        longitude: salahSettings.value.location.longitude,
+        utcOffsetHours: 0,
+        method: METHODS[salahSettings.value.method],
+        asrSchool: salahSettings.value.asrSchool,
+        highLatitude: salahSettings.value.highLatitude
+      })
+    );
+
+    const displayTimes = computed(() => {
+      const shifted = {};
+      for (const name of PRAYER_ORDER) {
+        shifted[name] = fixHour(utcTimes.value[name] + salahSettings.value.location.utcOffsetHours);
+      }
+      return shifted;
+    });
+
+    const nowUtcHours = computed(() => {
+      const d = now.value;
+      return d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    });
+
+    const next = computed(() => nextPrayerFrom(utcTimes.value, nowUtcHours.value));
+    const dayComplete = computed(() => next.value.dayComplete === true);
+    const nextName = computed(() => t('prayer.' + next.value.name));
+    const nextCountdown = computed(() => formatCountdown(next.value.minutesUntil));
+    const nextAdhan = computed(() => formatHours(displayTimes.value[next.value.name]));
+    const fajrTime = computed(() => formatHours(displayTimes.value.fajr));
+    const locationLabel = computed(() => salahSettings.value.location.label);
+
+    const profile = computed(() => ({ id: 'active', name: '', offsets: salahSettings.value.iqamahOffsets }));
+
+    const rowItems = computed(() => {
+      const rows = [];
+      for (const name of PRAYER_ORDER) {
+        const isSalah = name !== 'sunrise';
+        rows.push({
+          name,
+          label: t('prayer.' + name),
+          adhan: formatHours(displayTimes.value[name]),
+          iqamah: isSalah
+            ? formatTriggerHours(triggerHours(displayTimes.value, profile.value, name))
+            : '-',
+          active: next.value.name === name && !next.value.dayComplete
+        });
+      }
+      return rows;
+    });
+
+    const salahPrayers = SALAH_PRAYERS;
+    const methodOptions = METHOD_OPTIONS;
+    const highLatOptions = computed(() =>
+      HIGH_LAT_OPTIONS.map((o) => ({ id: o.id, label: t(o.key) }))
+    );
+
+    function prayerName(p) {
+      return t('prayer.' + p);
+    }
+
+    function offsetFor(p) {
+      const off = salahSettings.value.iqamahOffsets[p];
+      return typeof off === 'number' ? off : '';
+    }
+
+    /* One bare handler for all five inputs; the element id carries the
+       prayer name (the compiler passes the event to bare handlers only). */
+    function offsetChanged(e) {
+      const p = String(e.target.id).replace('iqamah-', '');
+      setIqamahOffset(p, Number(e.target.value));
+      e.target.value = offsetFor(p);
+    }
+
+    const methodValue = computed(() => salahSettings.value.method);
+    function onMethodChange(e) {
+      setMethod(e.target.value);
+    }
+
+    const schoolValue = computed(() => salahSettings.value.asrSchool);
+    function onSchoolChange(e) {
+      setAsrSchool(e.target.value);
+    }
+
+    const highLatValue = computed(() => salahSettings.value.highLatitude);
+    function onHighLatChange(e) {
+      setHighLatitude(e.target.value);
+    }
+
+    const locLabelText = computed(() => salahSettings.value.location.label);
+    const locLatText = computed(() => String(salahSettings.value.location.latitude));
+    const locLngText = computed(() => String(salahSettings.value.location.longitude));
+    const locUtcText = computed(() => String(salahSettings.value.location.utcOffsetHours));
+
+    function onLabelChange(e) {
+      setLocation({ ...salahSettings.value.location, label: e.target.value.slice(0, 80) });
+    }
+
+    function onLatChange(e) {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v) && v >= -90 && v <= 90) {
+        setLocation({ ...salahSettings.value.location, latitude: v });
+      }
+    }
+
+    function onLngChange(e) {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v) && v >= -180 && v <= 180) {
+        setLocation({ ...salahSettings.value.location, longitude: v });
+      }
+    }
+
+    function onUtcChange(e) {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v) && v >= -12 && v <= 14) {
+        setLocation({ ...salahSettings.value.location, utcOffsetHours: v });
+      }
+    }
+
+    const salahModeOn = computed(() => salahSettings.value.salahModeEnabled);
+    function onModeToggle(e) {
+      setSalahModeEnabled(e.target.checked);
+    }
+
+    return {
+      title, nextLabel, fajrLabel, timetableLabel, prayerLabel, adhanLabel, iqamahLabel,
+      offsetsTitle, offsetsDesc, calcTitle, methodLabel, schoolLabel, schoolStandard,
+      schoolHanafi, highLatLabel, locationTitle, labelLabel, latLabel, lngLabel, utcLabel,
+      salahModeTitle, salahModeDesc, salahModeEnabledLabel,
+      dayComplete, nextName, nextCountdown, nextAdhan, fajrTime, locationLabel,
+      rowItems, salahPrayers, methodOptions, highLatOptions,
+      prayerName, offsetFor, offsetChanged, onMethodChange, onSchoolChange,
+      onHighLatChange, onLabelChange, onLatChange, onLngChange, onUtcChange,
+      methodValue, schoolValue, highLatValue, locLabelText, locLatText, locLngText,
+      locUtcText, salahModeOn, onModeToggle
+    };
+  }
+};
+</script>
+
+<style scoped>
+.salah {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.countdown {
+  margin-top: var(--sp-6);
+  text-align: center;
+  padding-block: var(--sp-6);
+}
+
+.countdown-note {
+  margin: 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.countdown-name {
+  margin: var(--sp-2) 0 0 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.countdown-time {
+  margin: var(--sp-1) 0 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-adhan {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-loc {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.table-scroll {
+  margin-top: var(--sp-6);
+  overflow-x: auto;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-card);
+}
+
+.timetable {
+  width: 100%;
+  min-width: 420px;
+  border-collapse: collapse;
+  font-size: var(--fs-secondary);
+}
+
+.tt-head {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.tt-h {
+  padding: var(--sp-2) var(--sp-4);
+  font-weight: 500;
+}
+
+.tt-h-start {
+  text-align: start;
+}
+
+.tt-h-end {
+  text-align: end;
+}
+
+.tt-row {
+  border-top: 1px solid var(--border-1);
+}
+
+.tt-row-active {
+  background: var(--accent-soft);
+}
+
+.tt-cell {
+  padding: var(--sp-2) var(--sp-4);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-cell-start {
+  text-align: start;
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.tt-cell-end {
+  text-align: end;
+}
+
+.section {
+  margin-top: var(--sp-8);
+}
+
+.section-title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.section-desc {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-3);
+}
+
+.offset-grid {
+  margin-top: var(--sp-3);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+@media (min-width: 640px) {
+  .offset-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.offset-item,
+.calc-item {
+  display: block;
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-control);
+  padding: var(--sp-3);
+}
+
+.offset-label {
+  display: block;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.offset-input,
+.calc-input {
+  margin-top: var(--sp-1);
+  height: 36px;
+  width: 100%;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-secondary);
+}
+
+.offset-input:focus,
+.calc-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.calc-grid,
+.loc-grid {
+  margin-top: var(--sp-3);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-3);
+}
+
+@media (min-width: 640px) {
+  .calc-grid,
+  .loc-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.mode-row {
+  margin-top: var(--sp-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-secondary);
+  color: var(--text-1);
+}
+</style>

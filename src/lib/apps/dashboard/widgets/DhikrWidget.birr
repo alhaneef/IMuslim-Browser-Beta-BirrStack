@@ -71,7 +71,8 @@ export default {
         }
         if (!chosen) throw new Error('adhkar: selection vanished');
         dhikr.value = chosen;
-      } catch {
+      } catch (err) {
+        console.error('widget draw failed', err);
         failed.value = true;
       }
     }

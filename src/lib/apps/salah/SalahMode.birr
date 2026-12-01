@@ -1,0 +1,195 @@
+<template>
+  <div birr:if="effective" class="overlay" role="alertdialog" aria-modal="true" aria-label="{{ activePrayerLabel }}">
+    <div class="panel">
+      <p class="kicker">{{ modeTitle }}</p>
+      <p class="prayer-name">{{ activePrayerLabel }}</p>
+      <p class="body-text">{{ modeBody }}</p>
+
+      <div birr:if="prepDhikr">
+        <p class="prep-chapter">{{ prepDhikr.chapter }}</p>
+        <p class="prep-text" dir="rtl" lang="ar">{{ prepDhikr.text }}</p>
+      </div>
+
+      <button class="confirm-btn" birr:on:click="confirmPrayed">{{ prayedLabel }}</button>
+    </div>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { computePrayerTimes, METHODS } from '../../islamic/prayer-times';
+import { pendingSalahTrigger } from '../../islamic/salah-mode';
+import { loadAdhkar } from '../../data/loader';
+import { t } from '../../i18n';
+import { salahSettings } from './salah-store';
+import { pushToast } from '../../ui/toasts';
+
+/* Salah Mode (SPEC Section 9.3): a full-screen, non-dismissable modal at the
+   Iqamah trigger. There is no close button and no ESC escape on purpose; the
+   only exit is confirming the prayer. Times are evaluated in UTC hours so the
+   trigger fires correctly on every device timezone. */
+export default {
+  name: 'SalahMode',
+  setup(ctx) {
+    const now = signal(new Date());
+    const prepDhikr = signal(null);
+
+    const modeTitle = computed(() => t('salah.modeTitle'));
+    const modeBody = computed(() => t('salah.modeBody'));
+    const prayedLabel = computed(() => t('salah.prayed'));
+
+    const utcTimes = computed(() =>
+      computePrayerTimes({
+        year: now.value.getFullYear(),
+        month: now.value.getMonth() + 1,
+        day: now.value.getDate(),
+        latitude: salahSettings.value.location.latitude,
+        longitude: salahSettings.value.location.longitude,
+        utcOffsetHours: 0,
+        method: METHODS[salahSettings.value.method],
+        asrSchool: salahSettings.value.asrSchool,
+        highLatitude: salahSettings.value.highLatitude
+      })
+    );
+
+    const nowUtcHours = computed(() => {
+      const d = now.value;
+      return d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600;
+    });
+
+    const activePrayer = computed(() => {
+      if (!salahSettings.value.salahModeEnabled) return null;
+      const profile = { id: 'active', name: '', offsets: salahSettings.value.iqamahOffsets };
+      return pendingSalahTrigger(utcTimes.value, profile, nowUtcHours.value, salahSettings.value.salahModeGraceMinutes);
+    });
+
+    /* Per-prayer confirmation for the current grace window: once the user
+       confirms, the modal stays dismissed until the window passes. */
+    const confirmed = signal(null);
+
+    const effective = computed(() => {
+      const p = activePrayer.value;
+      return p !== null && confirmed.value !== p ? p : null;
+    });
+
+    const activePrayerLabel = computed(() =>
+      effective.value ? t('prayer.' + effective.value) : ''
+    );
+
+    function confirmPrayed() {
+      confirmed.value = activePrayer.value;
+      pushToast(t('salah.modeTitle'), t('salah.prayed') + ' - ' + activePrayerLabel.value);
+    }
+
+    /* prepDhikr: from the Hisn al-Muslim dataset, the masjid chapter's first
+       item (established data choice; no invented supplications). */
+    onMount(ctx, () => {
+      const id = setInterval(() => {
+        now.value = new Date();
+      }, 10000);
+      void (async () => {
+        try {
+          const data = await loadAdhkar();
+          let chapter = null;
+          for (const ch of data.chapters) {
+            if (ch.category.includes('المسجد')) { chapter = ch; break; }
+          }
+          if (!chapter) chapter = data.chapters[0];
+          const item = chapter && chapter.items[0];
+          if (chapter && item) {
+            prepDhikr.value = { text: item.text, chapter: chapter.category };
+          }
+        } catch {
+          prepDhikr.value = null;
+        }
+      })();
+      return () => clearInterval(id);
+    });
+
+    return {
+      modeTitle, modeBody, prayedLabel, activePrayerLabel, prepDhikr,
+      confirmPrayed, effective
+    };
+  }
+};
+</script>
+
+<style scoped>
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 8, 12, 0.92);
+}
+
+.panel {
+  margin-inline: var(--sp-4);
+  width: 100%;
+  max-width: 560px;
+  border-radius: var(--radius-modal);
+  background: var(--surface-0);
+  padding: var(--sp-8) var(--sp-6);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .panel {
+    padding: var(--sp-12) var(--sp-8);
+  }
+}
+
+.kicker {
+  margin: 0;
+  font-size: var(--fs-secondary);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.prayer-name {
+  margin: var(--sp-3) 0 0 0;
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.body-text {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.prep-chapter {
+  margin: var(--sp-6) 0 0 0;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.prep-text {
+  margin: var(--sp-2) 0 0 0;
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+  color: var(--text-1);
+  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+}
+
+.confirm-btn {
+  margin-top: var(--sp-8);
+  width: 100%;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #ffffff;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.confirm-btn:hover {
+  background: var(--accent-strong);
+}
+</style>

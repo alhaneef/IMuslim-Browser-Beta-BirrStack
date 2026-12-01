@@ -91,6 +91,9 @@ import { computed, signal } from 'birrstack-core';
 import Dashboard from './lib/apps/dashboard/Dashboard.birr';
 import Quran from './lib/apps/quran/Quran.birr';
 import Hadith from './lib/apps/hadith/Hadith.birr';
+import Salah from './lib/apps/salah/Salah.birr';
+import Khatm from './lib/apps/khatm/Khatm.birr';
+import SalahMode from './lib/apps/salah/SalahMode.birr';
 import Toaster from './lib/ui/Toaster.birr';
 import { currentRoute, onRouteChange, navigate } from './lib/core/router';
 import { settings, setTheme, setLocale } from './lib/stores/settings';
@@ -111,6 +114,8 @@ export default {
     const isDashboard = computed(() => route.value === 'dashboard');
     const isQuran = computed(() => route.value === 'quran');
     const isHadith = computed(() => route.value === 'hadith');
+    const isSalah = computed(() => route.value === 'salah');
+    const isKhatm = computed(() => route.value === 'khatm');
 
     const localeCode = computed(() => locale());
     const dirValue = computed(() => dir.value);
@@ -118,6 +123,8 @@ export default {
     const dashLabel = computed(() => t('nav.dashboard'));
     const quranLabel = computed(() => t('nav.quran'));
     const hadithLabel = computed(() => t('nav.hadith'));
+    const salahLabel = computed(() => t('nav.salah'));
+    const khatmLabel = computed(() => t('nav.khatm'));
     const localeAria = computed(() => t('settings.language'));
 
     function goQuran() {
@@ -126,6 +133,14 @@ export default {
 
     function goHadith() {
       navigate('hadith');
+    }
+
+    function goSalah() {
+      navigate('salah');
+    }
+
+    function goKhatm() {
+      navigate('khatm');
     }
 
     const isLight = computed(() => settings.value.theme === 'light');
@@ -153,10 +168,10 @@ export default {
     }
 
     return {
-      isDashboard, isQuran, isHadith, localeCode, dirValue, appLabel, dashLabel,
-      quranLabel, hadithLabel, localeAria,
+      isDashboard, isQuran, isHadith, isSalah, isKhatm, localeCode, dirValue, appLabel, dashLabel,
+      quranLabel, hadithLabel, salahLabel, khatmLabel, localeAria,
       isLight, isDarkTheme, isSystem, themeAria, themeLabel, themeBtnLabel,
-      goDashboard, goQuran, goHadith, cycleTheme, cycleLocale
+      goDashboard, goQuran, goHadith, goSalah, goKhatm, cycleTheme, cycleLocale
     };
   }
 };
