@@ -40,3 +40,5 @@ shell-android/build/
 shell-android/app/build/
 shell-android/app/src/main/assets/dist/
 shell-android/local.properties
+release/*.exe
+release/*.AppImage

@@ -1,4 +1,0 @@
-e7b8fcc2c7271425f51916b107367379d39038a84e85e7c02b6ecfd9d3612c6f  app-universal-release.apk
-5d45b3bb8937a9becf371a33d4d8e9ba186d6cdcccfbdf86b43e4494e9b49331  IMuslim.Browser_0.1.0_x64-setup.exe
-d13818c051581b7e3a94cb3e58b91f146b8c423244a6148631887473be484de2  IMuslim.Browser_0.1.0_amd64.AppImage
-ff60b464423bb98732071e52a2577a6c4bd65d10c2ec9ff090b5610389cb31de  IMuslim.Browser_0.1.0_aarch64.dmg
