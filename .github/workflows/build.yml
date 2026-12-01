@@ -113,6 +113,21 @@ jobs:
           find src-tauri/gen/android -name "*.apk" -exec cp {} artifacts/ \;
           ls -la artifacts
           cd artifacts && sha256sum *.apk > APK-SHA256SUMS.txt
+      - name: Attach signed APKs to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # The desktop jobs create the release through tauri-action; wait for
+          # it to exist, then attach the signed APKs and their checksums.
+          for i in $(seq 1 60); do
+            if gh release view "$TAG" > /dev/null 2>&1; then
+              gh release upload "$TAG" artifacts/*.apk artifacts/APK-SHA256SUMS.txt --clobber && exit 0
+            fi
+            sleep 30
+          done
+          echo "Release did not appear in time; APKs remain in workflow artifacts." && exit 1
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
