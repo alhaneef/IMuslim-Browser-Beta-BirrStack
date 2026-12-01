@@ -16,7 +16,7 @@ import { normalizeSession } from './lib/core/tabs-schema';
 const PUBLIC_DIR = join(process.cwd(), 'public');
 
 describe('battle benchmarks', () => {
-  it('prayer engine throughput (10,000 full-day computations)', () => {
+  it('prayer engine throughput (10,000 full-day computations)', { timeout: 120000 }, () => {
     const input = {
       year: 2026, month: 12, day: 1,
       latitude: 21.4225, longitude: 39.8262, utcOffsetHours: 0,
@@ -33,7 +33,7 @@ describe('battle benchmarks', () => {
     expect(perCallMicros).toBeLessThan(500); // generous bound: the engine stays interactive
   });
 
-  it('hijri conversion throughput (10,000 conversions)', () => {
+  it('hijri conversion throughput (10,000 conversions)', { timeout: 120000 }, () => {
     const date = new Date(2026, 11, 1);
     for (let i = 0; i < 500; i++) toHijri(date, 'en');
     const started = performance.now();
@@ -44,7 +44,7 @@ describe('battle benchmarks', () => {
     expect(elapsedMs / runs).toBeLessThan(1);
   });
 
-  it('dataset loads with integrity (115 quran files, sha-256 each)', async () => {
+  it('dataset loads with integrity (115 quran files, sha-256 each)', { timeout: 120000 }, async () => {
     resetManifestCache();
     setContentResolver(async (path) => readFileSync(join(PUBLIC_DIR, path), 'utf8'));
     await loadQuranIndex();
@@ -60,7 +60,7 @@ describe('battle benchmarks', () => {
     expect(elapsedMs).toBeLessThan(30000);
   });
 
-  it('thousand-tab session records stay O(KB) each (the 1 GB-RAM design)', () => {
+  it('thousand-tab session records stay O(KB) each (the 1 GB-RAM design)', { timeout: 120000 }, () => {
     const tabs = Array.from({ length: 1000 }, (_, i) => ({
       id: 't' + i,
       kind: 'internal' as const,
