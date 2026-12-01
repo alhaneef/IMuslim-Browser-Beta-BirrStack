@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+src-tauri/target/
+src-tauri/gen/
+release/*.exe
+release/*.apk
+release/*.dmg
+release/*.AppImage
+release/*.ipa
+release/*.zip
+release/*.sha256
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# Logs and OS noise
+*.log
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Test artifacts
+coverage/

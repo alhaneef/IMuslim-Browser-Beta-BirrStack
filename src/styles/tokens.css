@@ -1,0 +1,68 @@
+/*
+ * Design tokens — docs/UI_UX_DESIGN_STANDARD.md Sections 3-5. Values are the
+ * binding palette; themes swap the variables, components reference them.
+ * BismiLLAH Ar-Rahman Ar-Raheem.
+ */
+:root {
+  /* Light theme (default, white-first) */
+  --surface-0: #ffffff;
+  --surface-1: #f7f8fa;
+  --surface-2: #eff1f4;
+  --border-1: #e4e7ec;
+  --text-1: #0e1116;
+  --text-2: #4b5563;
+  --text-3: #8b93a1;
+  --accent: #0e7a5f;
+  --accent-strong: #0c6b53;
+  --accent-soft: #e7f3ef;
+  --danger: #b3261e;
+  --warning: #8a5a00;
+  --info: #155e9c;
+
+  /* Typography (UI/UX standard Section 4): system stacks, zero webfont bytes */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Segoe UI Arabic', 'Geeza Pro', 'Noto Naskh Arabic', system-ui, sans-serif;
+
+  /* Fluid scale (UI/UX standard Section 4.3) */
+  --fs-display: clamp(1.75rem, 3vw, 2.5rem);
+  --fs-title: clamp(1.25rem, 2vw, 1.625rem);
+  --fs-body: 1rem;
+  --fs-secondary: 0.875rem;
+  --fs-caption: 0.75rem;
+
+  /* Spacing on the 4px grid (UI/UX standard Section 5.1) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+
+  /* Radii and motion (UI/UX standard Sections 6-7) */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-modal: 16px;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-state: 120ms;
+  --dur-enter: 180ms;
+  --dur-surface: 240ms;
+}
+
+[data-theme='dark'],
+.dark {
+  /* Dark theme: intentional palette, never an inverted light (Section 3.2) */
+  --surface-0: #0f1115;
+  --surface-1: #171a21;
+  --surface-2: #1f242e;
+  --border-1: #2a303c;
+  --text-1: #e9ecf2;
+  --text-2: #9aa3b2;
+  --text-3: #6b7484;
+  --accent: #2fa37f;
+  --accent-strong: #37b48d;
+  --accent-soft: #17352b;
+  --danger: #e2574c;
+  --warning: #d19a2f;
+  --info: #4c9fd8;
+}

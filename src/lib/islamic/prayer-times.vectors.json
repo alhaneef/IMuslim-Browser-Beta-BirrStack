@@ -1,0 +1,661 @@
+{
+  "generatedAt": "2026-12-01T08:28:34.530Z",
+  "source": "https://api.aladhan.com/v1",
+  "cities": [
+    {
+      "city": "makkah",
+      "date": "01-12-2026",
+      "utcOffsetHours": 3,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:21",
+        "sunrise": "06:42",
+        "dhuhr": "12:10",
+        "asr": "15:17",
+        "maghrib": "17:37",
+        "isha": "19:07"
+      }
+    },
+    {
+      "city": "makkah",
+      "date": "01-12-2026",
+      "utcOffsetHours": 3,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:21",
+        "sunrise": "06:42",
+        "dhuhr": "12:10",
+        "asr": "16:02",
+        "maghrib": "17:37",
+        "isha": "19:07"
+      }
+    },
+    {
+      "city": "makkah",
+      "date": "21-06-2026",
+      "utcOffsetHours": 3,
+      "school": "standard",
+      "timings": {
+        "fajr": "04:11",
+        "sunrise": "05:39",
+        "dhuhr": "12:22",
+        "asr": "15:42",
+        "maghrib": "19:06",
+        "isha": "20:36"
+      }
+    },
+    {
+      "city": "makkah",
+      "date": "21-06-2026",
+      "utcOffsetHours": 3,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "04:11",
+        "sunrise": "05:39",
+        "dhuhr": "12:22",
+        "asr": "17:01",
+        "maghrib": "19:06",
+        "isha": "20:36"
+      }
+    },
+    {
+      "city": "makkah",
+      "date": "20-03-2026",
+      "utcOffsetHours": 3,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:09",
+        "sunrise": "06:25",
+        "dhuhr": "12:28",
+        "asr": "15:52",
+        "maghrib": "18:32",
+        "isha": "20:02"
+      }
+    },
+    {
+      "city": "makkah",
+      "date": "20-03-2026",
+      "utcOffsetHours": 3,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:09",
+        "sunrise": "06:25",
+        "dhuhr": "12:28",
+        "asr": "16:50",
+        "maghrib": "18:32",
+        "isha": "20:02"
+      }
+    },
+    {
+      "city": "lagos",
+      "date": "01-12-2026",
+      "utcOffsetHours": 1,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:28",
+        "sunrise": "06:42",
+        "dhuhr": "12:35",
+        "asr": "15:58",
+        "maghrib": "18:29",
+        "isha": "19:39"
+      }
+    },
+    {
+      "city": "lagos",
+      "date": "01-12-2026",
+      "utcOffsetHours": 1,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:28",
+        "sunrise": "06:42",
+        "dhuhr": "12:35",
+        "asr": "16:50",
+        "maghrib": "18:29",
+        "isha": "19:39"
+      }
+    },
+    {
+      "city": "lagos",
+      "date": "21-06-2026",
+      "utcOffsetHours": 1,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:17",
+        "sunrise": "06:33",
+        "dhuhr": "12:48",
+        "asr": "16:16",
+        "maghrib": "19:03",
+        "isha": "20:15"
+      }
+    },
+    {
+      "city": "lagos",
+      "date": "21-06-2026",
+      "utcOffsetHours": 1,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:17",
+        "sunrise": "06:33",
+        "dhuhr": "12:48",
+        "asr": "17:17",
+        "maghrib": "19:03",
+        "isha": "20:15"
+      }
+    },
+    {
+      "city": "lagos",
+      "date": "20-03-2026",
+      "utcOffsetHours": 1,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:42",
+        "sunrise": "06:51",
+        "dhuhr": "12:54",
+        "asr": "16:04",
+        "maghrib": "18:57",
+        "isha": "20:02"
+      }
+    },
+    {
+      "city": "lagos",
+      "date": "20-03-2026",
+      "utcOffsetHours": 1,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:42",
+        "sunrise": "06:51",
+        "dhuhr": "12:54",
+        "asr": "17:12",
+        "maghrib": "18:57",
+        "isha": "20:02"
+      }
+    },
+    {
+      "city": "london",
+      "date": "01-12-2026",
+      "utcOffsetHours": 0,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:42",
+        "sunrise": "07:44",
+        "dhuhr": "11:50",
+        "asr": "13:39",
+        "maghrib": "15:55",
+        "isha": "17:50"
+      }
+    },
+    {
+      "city": "london",
+      "date": "01-12-2026",
+      "utcOffsetHours": 0,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:42",
+        "sunrise": "07:44",
+        "dhuhr": "11:50",
+        "asr": "14:09",
+        "maghrib": "15:55",
+        "isha": "17:50"
+      }
+    },
+    {
+      "city": "london",
+      "date": "21-06-2026",
+      "utcOffsetHours": 1,
+      "school": "standard",
+      "timings": {
+        "fajr": "02:31",
+        "sunrise": "04:43",
+        "dhuhr": "13:02",
+        "asr": "17:25",
+        "maghrib": "21:22",
+        "isha": "23:27"
+      }
+    },
+    {
+      "city": "london",
+      "date": "21-06-2026",
+      "utcOffsetHours": 1,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "02:31",
+        "sunrise": "04:43",
+        "dhuhr": "13:02",
+        "asr": "18:40",
+        "maghrib": "21:22",
+        "isha": "23:27"
+      }
+    },
+    {
+      "city": "london",
+      "date": "20-03-2026",
+      "utcOffsetHours": 0,
+      "school": "standard",
+      "timings": {
+        "fajr": "04:10",
+        "sunrise": "06:03",
+        "dhuhr": "12:08",
+        "asr": "15:24",
+        "maghrib": "18:14",
+        "isha": "20:00"
+      }
+    },
+    {
+      "city": "london",
+      "date": "20-03-2026",
+      "utcOffsetHours": 0,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "04:10",
+        "sunrise": "06:03",
+        "dhuhr": "12:08",
+        "asr": "16:14",
+        "maghrib": "18:14",
+        "isha": "20:00"
+      }
+    },
+    {
+      "city": "jakarta",
+      "date": "01-12-2026",
+      "utcOffsetHours": 7,
+      "school": "standard",
+      "timings": {
+        "fajr": "04:06",
+        "sunrise": "05:28",
+        "dhuhr": "11:42",
+        "asr": "15:08",
+        "maghrib": "17:55",
+        "isha": "19:08"
+      }
+    },
+    {
+      "city": "jakarta",
+      "date": "01-12-2026",
+      "utcOffsetHours": 7,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "04:06",
+        "sunrise": "05:28",
+        "dhuhr": "11:42",
+        "asr": "16:09",
+        "maghrib": "17:55",
+        "isha": "19:08"
+      }
+    },
+    {
+      "city": "jakarta",
+      "date": "21-06-2026",
+      "utcOffsetHours": 7,
+      "school": "standard",
+      "timings": {
+        "fajr": "04:40",
+        "sunrise": "06:01",
+        "dhuhr": "11:54",
+        "asr": "15:16",
+        "maghrib": "17:47",
+        "isha": "19:00"
+      }
+    },
+    {
+      "city": "jakarta",
+      "date": "21-06-2026",
+      "utcOffsetHours": 7,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "04:40",
+        "sunrise": "06:01",
+        "dhuhr": "11:54",
+        "asr": "16:09",
+        "maghrib": "17:47",
+        "isha": "19:00"
+      }
+    },
+    {
+      "city": "jakarta",
+      "date": "20-03-2026",
+      "utcOffsetHours": 7,
+      "school": "standard",
+      "timings": {
+        "fajr": "04:42",
+        "sunrise": "05:57",
+        "dhuhr": "12:00",
+        "asr": "15:12",
+        "maghrib": "18:03",
+        "isha": "19:11"
+      }
+    },
+    {
+      "city": "jakarta",
+      "date": "20-03-2026",
+      "utcOffsetHours": 7,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "04:42",
+        "sunrise": "05:57",
+        "dhuhr": "12:00",
+        "asr": "16:18",
+        "maghrib": "18:03",
+        "isha": "19:11"
+      }
+    },
+    {
+      "city": "anchorage",
+      "date": "01-12-2026",
+      "utcOffsetHours": -9,
+      "school": "standard",
+      "timings": {
+        "fajr": "07:23",
+        "sunrise": "09:46",
+        "dhuhr": "12:49",
+        "asr": "13:48",
+        "maghrib": "15:51",
+        "isha": "18:13"
+      }
+    },
+    {
+      "city": "anchorage",
+      "date": "01-12-2026",
+      "utcOffsetHours": -9,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "07:23",
+        "sunrise": "09:46",
+        "dhuhr": "12:49",
+        "asr": "14:05",
+        "maghrib": "15:51",
+        "isha": "18:13"
+      }
+    },
+    {
+      "city": "anchorage",
+      "date": "21-06-2026",
+      "utcOffsetHours": -8,
+      "school": "standard",
+      "timings": {
+        "fajr": "03:11",
+        "sunrise": "04:20",
+        "dhuhr": "14:02",
+        "asr": "18:46",
+        "maghrib": "23:43",
+        "isha": "00:52"
+      }
+    },
+    {
+      "city": "anchorage",
+      "date": "21-06-2026",
+      "utcOffsetHours": -8,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "03:11",
+        "sunrise": "04:20",
+        "dhuhr": "14:02",
+        "asr": "20:07",
+        "maghrib": "23:43",
+        "isha": "00:52"
+      }
+    },
+    {
+      "city": "anchorage",
+      "date": "20-03-2026",
+      "utcOffsetHours": -8,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:57",
+        "sunrise": "08:00",
+        "dhuhr": "14:07",
+        "asr": "17:10",
+        "maghrib": "20:15",
+        "isha": "22:19"
+      }
+    },
+    {
+      "city": "anchorage",
+      "date": "20-03-2026",
+      "utcOffsetHours": -8,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:57",
+        "sunrise": "08:00",
+        "dhuhr": "14:07",
+        "asr": "18:00",
+        "maghrib": "20:15",
+        "isha": "22:19"
+      }
+    },
+    {
+      "city": "reykjavik",
+      "date": "01-12-2026",
+      "utcOffsetHours": 0,
+      "school": "standard",
+      "timings": {
+        "fajr": "08:00",
+        "sunrise": "10:45",
+        "dhuhr": "13:17",
+        "asr": "14:01",
+        "maghrib": "15:47",
+        "isha": "18:33"
+      }
+    },
+    {
+      "city": "reykjavik",
+      "date": "01-12-2026",
+      "utcOffsetHours": 0,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "08:00",
+        "sunrise": "10:45",
+        "dhuhr": "13:17",
+        "asr": "14:11",
+        "maghrib": "15:47",
+        "isha": "18:33"
+      }
+    },
+    {
+      "city": "reykjavik",
+      "date": "21-06-2026",
+      "utcOffsetHours": 0,
+      "school": "standard",
+      "timings": {
+        "fajr": "02:12",
+        "sunrise": "02:55",
+        "dhuhr": "13:30",
+        "asr": "18:23",
+        "maghrib": "00:04",
+        "isha": "00:47"
+      }
+    },
+    {
+      "city": "reykjavik",
+      "date": "21-06-2026",
+      "utcOffsetHours": 0,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "02:12",
+        "sunrise": "02:55",
+        "dhuhr": "13:30",
+        "asr": "19:46",
+        "maghrib": "00:04",
+        "isha": "00:47"
+      }
+    },
+    {
+      "city": "reykjavik",
+      "date": "20-03-2026",
+      "utcOffsetHours": 0,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:11",
+        "sunrise": "07:29",
+        "dhuhr": "13:35",
+        "asr": "16:31",
+        "maghrib": "19:43",
+        "isha": "22:02"
+      }
+    },
+    {
+      "city": "reykjavik",
+      "date": "20-03-2026",
+      "utcOffsetHours": 0,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:11",
+        "sunrise": "07:29",
+        "dhuhr": "13:35",
+        "asr": "17:21",
+        "maghrib": "19:43",
+        "isha": "22:02"
+      }
+    },
+    {
+      "city": "karachi",
+      "date": "01-12-2026",
+      "utcOffsetHours": 5,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:39",
+        "sunrise": "06:59",
+        "dhuhr": "12:21",
+        "asr": "15:23",
+        "maghrib": "17:42",
+        "isha": "19:03"
+      }
+    },
+    {
+      "city": "karachi",
+      "date": "01-12-2026",
+      "utcOffsetHours": 5,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:39",
+        "sunrise": "06:59",
+        "dhuhr": "12:21",
+        "asr": "16:07",
+        "maghrib": "17:42",
+        "isha": "19:03"
+      }
+    },
+    {
+      "city": "karachi",
+      "date": "21-06-2026",
+      "utcOffsetHours": 5,
+      "school": "standard",
+      "timings": {
+        "fajr": "04:14",
+        "sunrise": "05:43",
+        "dhuhr": "12:34",
+        "asr": "15:55",
+        "maghrib": "19:24",
+        "isha": "20:53"
+      }
+    },
+    {
+      "city": "karachi",
+      "date": "21-06-2026",
+      "utcOffsetHours": 5,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "04:14",
+        "sunrise": "05:43",
+        "dhuhr": "12:34",
+        "asr": "17:16",
+        "maghrib": "19:24",
+        "isha": "20:53"
+      }
+    },
+    {
+      "city": "karachi",
+      "date": "20-03-2026",
+      "utcOffsetHours": 5,
+      "school": "standard",
+      "timings": {
+        "fajr": "05:20",
+        "sunrise": "06:36",
+        "dhuhr": "12:40",
+        "asr": "16:05",
+        "maghrib": "18:43",
+        "isha": "19:59"
+      }
+    },
+    {
+      "city": "karachi",
+      "date": "20-03-2026",
+      "utcOffsetHours": 5,
+      "school": "hanafi",
+      "timings": {
+        "fajr": "05:20",
+        "sunrise": "06:36",
+        "dhuhr": "12:40",
+        "asr": "17:01",
+        "maghrib": "18:43",
+        "isha": "19:59"
+      }
+    }
+  ],
+  "hijri": [
+    {
+      "date": "01-12-2026",
+      "day": 21,
+      "month": 6,
+      "year": 1448,
+      "monthNameEn": "Jumādá al-ākhirah"
+    },
+    {
+      "date": "21-06-2026",
+      "day": 6,
+      "month": 1,
+      "year": 1448,
+      "monthNameEn": "Muḥarram"
+    },
+    {
+      "date": "20-03-2026",
+      "day": 1,
+      "month": 10,
+      "year": 1447,
+      "monthNameEn": "Shawwāl"
+    }
+  ],
+  "qibla": [
+    {
+      "city": "makkah",
+      "latitude": 21.4225,
+      "longitude": 39.8262,
+      "bearing": 298.24058357554827
+    },
+    {
+      "city": "lagos",
+      "latitude": 6.5244,
+      "longitude": 3.3792,
+      "bearing": 63.32956976464249
+    },
+    {
+      "city": "london",
+      "latitude": 51.5074,
+      "longitude": -0.1278,
+      "bearing": 118.98724251452296
+    },
+    {
+      "city": "jakarta",
+      "latitude": -6.2088,
+      "longitude": 106.8456,
+      "bearing": 295.15174505875416
+    },
+    {
+      "city": "anchorage",
+      "latitude": 61.2181,
+      "longitude": -149.9003,
+      "bearing": 350.8830902984001
+    },
+    {
+      "city": "reykjavik",
+      "latitude": 64.1466,
+      "longitude": -21.9426,
+      "bearing": 106.11766325174096
+    },
+    {
+      "city": "karachi",
+      "latitude": 24.8607,
+      "longitude": 67.0011,
+      "bearing": 267.7410512940412
+    }
+  ]
+}

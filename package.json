@@ -1,0 +1,29 @@
+{
+  "name": "imuslim-browser",
+  "private": true,
+  "version": "0.1.0",
+  "description": "IMuslim Browser (BirrStack Edition) - a lightweight, Akhirah-focused browser for Muslims",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host --port 4173",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "birrstack-core": "^0.1.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "birrstack-compiler": "^0.1.2",
+    "jsdom": "^31.0.1",
+    "typescript": "6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

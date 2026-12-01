@@ -16,5 +16,17 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
   - npm versions verified live: vite 8.4.0, typescript 7.0.2 latest (6.0.3 pinned for toolchain compatibility), vitest 5.1.2, jsdom 31.0.1, @tauri-apps/api + cli 2.13.0, plugin-notification 2.8.1.
 - Decisions recorded as ADR-001..ADR-006 in `docs/ARCHITECTURE.md` (BirrStack-only UI layer, Tauri 2 core, platform engines, Class A SSG for dataset routes, layered search, GeckoView roadmap).
 - Authored: Core_Working_Protocol.md v2 (strengthened), README.md, SPECIFICATIONS.md updates (data import from Chrome/Edge/Firefox; honest signing policy; BirrStack edition header), ARCHITECTURE.md (full rewrite), UI_UX_DESIGN_STANDARD.md (carried binding), DATA_SOURCES.md (carried, to be extended with datasets), ROADMAP.md, WORKLOG.md (this file), release/README.md (carried), birr.config.js.
+- Commit `5f1fb62` pushed and verified by hash (local = remote).
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M2: core foundation
+
+- Ported the proven framework-agnostic domain modules from the prior verified iteration: `core/` (storage, normalize, random, router), `islamic/` (prayer times with golden vectors, hijri, next-prayer, qibla, khatm, salah-mode), `data/` loader, i18n catalogs (`en`, `ar`), settings schema, and the dataset pipeline scripts.
+- Built the BirrStack pipeline: `package.json` (birrstack-core 0.1.4, birrstack-compiler 0.1.2, vite 8.4.0, typescript 6.0.3 pinned, vitest 5.1.2), `vite-plugin-birr.ts` (vendored with improvements: dev-mode CSS middleware, build CSS emission, strict CSP meta injection for production), `vite.config.ts`, `vitest.config.ts`, `tsconfig.json`, `index.html`.
+- Wrote the design tokens (`src/styles/tokens.css`) and base styles directly from the binding UI/UX standard (Sections 3-8).
+- New signals-based i18n store (`src/lib/i18n/index.ts`) on BirrStack signals + persist module, with `dir` computed for RTL; unit-tested (persistence contract via the persist handle key).
+- Wrote the first BirrStack component: `src/App.birr` — Hijri-first date card, next-salah countdown (Makkah default, UTC-hour math), locale toggle. Learned and recorded: the compiler does not support `birr:if` on `<template>` elements; conditionals bind to real elements (reference idiom).
+- Framework issue recorded for upstream: missing `@types/node` made Vite's Connect types resolve without `url`; added as devDependency.
+- Gates executed: vitest 118/118 green; `tsc --noEmit` clean; `vite build` green (app shell 38.14 kB raw / 13.71 kB gzip + compiled scoped CSS 2.98 kB).
+- Live battle test executed via headless browser against `vite preview` (production build): Hijri date renders 21 Jumada II 1448 AH — matches the live Aladhan API verification; next prayer Asr 1h 38m to 15:16 Makkah (countdown math verified against current UTC); locale toggle switches the whole shell to Arabic with `dir=rtl` and Arabic numerals text confirmed. Screenshot reviewed against the UI/UX standard.
 
 Astaghfirullaaha wa atoobu ilayh.
