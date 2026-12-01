@@ -1,0 +1,624 @@
+{
+  "generatedAt": "2026-12-01T08:52:54.873Z",
+  "datasets": [
+    {
+      "id": "quran",
+      "source": "https://api.alquran.cloud/v1/quran/quran-uthmani + en.sahih",
+      "attribution": "Uthmani text and Sahih International translation as served by the alquran.cloud v1 API",
+      "fetchDate": "2026-12-01T08:52:54.873Z",
+      "files": [
+        {
+          "path": "data/quran/001.json",
+          "sha256": "b07c39a65a5469d83e631fabd36289b1b22853009b72b3b53693b5de191f059a",
+          "bytes": 1348
+        },
+        {
+          "path": "data/quran/002.json",
+          "sha256": "7ce632b0c009979b2eb01550eddcb81d04052352f02e93d070f32551ce5276f5",
+          "bytes": 186939
+        },
+        {
+          "path": "data/quran/003.json",
+          "sha256": "90985c2908d50eb0042190cbada267afdcd9069b9004c8a1b7d587be40f903d7",
+          "bytes": 108380
+        },
+        {
+          "path": "data/quran/004.json",
+          "sha256": "7c6388c2c3e8e88c90628debea77278bac87568b07b7efbc6248f3765babef67",
+          "bytes": 114511
+        },
+        {
+          "path": "data/quran/005.json",
+          "sha256": "86b05ff517934cc85b120cfa2c007933934100a46cb5c728c753be91cc6cdcd7",
+          "bytes": 85554
+        },
+        {
+          "path": "data/quran/006.json",
+          "sha256": "4d05853987fc4deb55c321bf4f5f4d3f2f931eb95678aff1700f01f6e2f9e63f",
+          "bytes": 93703
+        },
+        {
+          "path": "data/quran/007.json",
+          "sha256": "bb254e4d2b6561c2b321e53598a10f26ade7eff5ff78bebe8caf3a17d2003e07",
+          "bytes": 105044
+        },
+        {
+          "path": "data/quran/008.json",
+          "sha256": "11e7f5663b8d8e0711eb091a7c1cf9ba3447201950466750257bc1ead18c8d76",
+          "bytes": 39422
+        },
+        {
+          "path": "data/quran/009.json",
+          "sha256": "8ef2cc5ae87a77e8faaad84ab28ed3494cedf6e2846e1866b3f91f77ce86a563",
+          "bytes": 79598
+        },
+        {
+          "path": "data/quran/010.json",
+          "sha256": "a4fbf70d1e4635e12b36ff50ea19fa47dbef58b792ff61f03bfed653b1f40183",
+          "bytes": 55517
+        },
+        {
+          "path": "data/quran/011.json",
+          "sha256": "054ae96cd6bc78f6b8efd0d1512a9feb9bcfb808e4e0464961768ee8f2ffc6f5",
+          "bytes": 59081
+        },
+        {
+          "path": "data/quran/012.json",
+          "sha256": "c3a6ab847d9d8022f19b7732b90827b32d1f0bb92523a3f4298ea9eef12cd005",
+          "bytes": 54291
+        },
+        {
+          "path": "data/quran/013.json",
+          "sha256": "a8056bdc7e1b97326a7a2ddc580b665fc47dc77bb8210e8e94867fcf5d03e387",
+          "bytes": 26292
+        },
+        {
+          "path": "data/quran/014.json",
+          "sha256": "bf679545a54491fbd00d906489692a0cd5c0bcdd364ff1983f164da765395a88",
+          "bytes": 26078
+        },
+        {
+          "path": "data/quran/015.json",
+          "sha256": "e443c4023a7e919ed2ab6429cc12d1fa3421e71a0792ee3734f5c757283e98fd",
+          "bytes": 23892
+        },
+        {
+          "path": "data/quran/016.json",
+          "sha256": "2b0b401db4b5055081bbb7642725a32ccaf4d43b685c85c6fcccfe5e8275592c",
+          "bytes": 58460
+        },
+        {
+          "path": "data/quran/017.json",
+          "sha256": "c02f4d3853d475ed48c720509b3fbc91632832400d73008dac063cb9b6a55330",
+          "bytes": 50013
+        },
+        {
+          "path": "data/quran/018.json",
+          "sha256": "41ddfa3fec1a6f1af3d0d0c16e1722fd4560e2ee51d723debe9041978421b796",
+          "bytes": 50025
+        },
+        {
+          "path": "data/quran/019.json",
+          "sha256": "3620c6e3c1395c7f017554345fff8733e93a3164b37ffaa9743ec5d89d19c02c",
+          "bytes": 31647
+        },
+        {
+          "path": "data/quran/020.json",
+          "sha256": "b8995eb9bf54e395257b71c8e288a23b7d2af5e16c1d189b0e21f1916c6e6187",
+          "bytes": 43758
+        },
+        {
+          "path": "data/quran/021.json",
+          "sha256": "5e06616d35357aa36883f0425cc53abce2f4d99048986f3fef047c6d9e83a467",
+          "bytes": 38997
+        },
+        {
+          "path": "data/quran/022.json",
+          "sha256": "b576965f1d3314b79df5a48587b676a0a3c919647bca95e2f2c65048360df399",
+          "bytes": 39477
+        },
+        {
+          "path": "data/quran/023.json",
+          "sha256": "a6a2bd31f1cac01b06a4ad4abf08928dc198e25fd5d1e6d56dbb54e58b81fbb7",
+          "bytes": 35129
+        },
+        {
+          "path": "data/quran/024.json",
+          "sha256": "61e5b80684bfa54c24846a9dc224f043b32a3bdc1f847ee8d74d7de0883c506c",
+          "bytes": 41004
+        },
+        {
+          "path": "data/quran/025.json",
+          "sha256": "24aa71345e771d2b5576f9acac7fe5077d4d37d7fbaefe7e58adde12c837f6c5",
+          "bytes": 29468
+        },
+        {
+          "path": "data/quran/026.json",
+          "sha256": "7f61327931d5d2ec49bb52136bc1909be5e0411e71a9c03d5e5c5d672b8dfeb7",
+          "bytes": 47324
+        },
+        {
+          "path": "data/quran/027.json",
+          "sha256": "035bc4a0b9ba2476962f48c1b6646bfe894aef293cca6091986e65e9169d4ef2",
+          "bytes": 36764
+        },
+        {
+          "path": "data/quran/028.json",
+          "sha256": "9ce5d6f23fe37e15809d45e666b78db62b5baf0ef32ec6b012cf1839c9b9a7c3",
+          "bytes": 43850
+        },
+        {
+          "path": "data/quran/029.json",
+          "sha256": "0dabae4cbf7a9af7ab7d66f421c863e5824b7c052f752b49898a2f81943d3d9c",
+          "bytes": 31516
+        },
+        {
+          "path": "data/quran/030.json",
+          "sha256": "dc7c7114289f51f036fe94e5788c2341a61212a43521a29688ee73a24d379599",
+          "bytes": 26006
+        },
+        {
+          "path": "data/quran/031.json",
+          "sha256": "8d0a1d11116c2606a4223da005de40bdeb70b36c6712fd2988a02b49d1093501",
+          "bytes": 16312
+        },
+        {
+          "path": "data/quran/032.json",
+          "sha256": "5a635abbb9fdfc31f4a9bbe5e6ffe1302d467c5b55335fec6280ff691d4b1c6e",
+          "bytes": 11986
+        },
+        {
+          "path": "data/quran/033.json",
+          "sha256": "17674269f6e6d9d0e0bad45a7e75b1929ccfb98323b192ae3f43f4642e1f6962",
+          "bytes": 41169
+        },
+        {
+          "path": "data/quran/034.json",
+          "sha256": "55afd1d3fb83b4e1d1d850ce53efcfe2666777d3494d7bc34cffc738311bc7b2",
+          "bytes": 26889
+        },
+        {
+          "path": "data/quran/035.json",
+          "sha256": "5e09b65515e8e4484dfe203d86ef65c89199c2d7281f9b90943b984ebc5a521e",
+          "bytes": 23760
+        },
+        {
+          "path": "data/quran/036.json",
+          "sha256": "1de44fb9d7e4b99c0997bd98fb721f0194bbee0e0c60d54ca4ca4b45cf69c4d9",
+          "bytes": 24194
+        },
+        {
+          "path": "data/quran/037.json",
+          "sha256": "afe9e2a1611f617030310126702ec3791f3016546def60160bbd12dc6b71254a",
+          "bytes": 34225
+        },
+        {
+          "path": "data/quran/038.json",
+          "sha256": "2c47d760bbfa8031af4eee6d25b37000e9893865c742c203f360f8d988db68ed",
+          "bytes": 25430
+        },
+        {
+          "path": "data/quran/039.json",
+          "sha256": "ea4a173ecbd0baba85dae2cbf31cbb39f62fd124a48ea31612b60653192c5f6f",
+          "bytes": 36190
+        },
+        {
+          "path": "data/quran/040.json",
+          "sha256": "36fe98b976dcbe10b7420cb002efaf3d2b712c8c416d211f4fc72a655f55b6f1",
+          "bytes": 38136
+        },
+        {
+          "path": "data/quran/041.json",
+          "sha256": "6f2cb9b07f3e89454df282a5d803aa85df23e339c97f222612c0d886e8a068c8",
+          "bytes": 25445
+        },
+        {
+          "path": "data/quran/042.json",
+          "sha256": "1d0704914dc415c064a84b1ae05eb03eac03e08bdcc7d9a4f998c1acdf916989",
+          "bytes": 26243
+        },
+        {
+          "path": "data/quran/043.json",
+          "sha256": "c367f399a886983a653fcf826a0eb33cd525a6a266415e8a3b87c50fa2be5e39",
+          "bytes": 28656
+        },
+        {
+          "path": "data/quran/044.json",
+          "sha256": "1f635104ba80ee20c9bc543f85152e9157e58f1f2d31a16da2d8456311fcdf31",
+          "bytes": 12745
+        },
+        {
+          "path": "data/quran/045.json",
+          "sha256": "9f87f420bdd5b2024e605d97f43948b37785975797b18580750d10fadb5b7a28",
+          "bytes": 15702
+        },
+        {
+          "path": "data/quran/046.json",
+          "sha256": "8e07074a2d6e0c6020406ca447f29532162931b1c64076de5fe09ae4f5540ba9",
+          "bytes": 19875
+        },
+        {
+          "path": "data/quran/047.json",
+          "sha256": "a13d1c113e3fff59b741d60f4a1d0b747484c31649dbba8d7c7201e81a9e0dbf",
+          "bytes": 17966
+        },
+        {
+          "path": "data/quran/048.json",
+          "sha256": "8936b989eb00de440045b40ae5db4b829b7b8d901381d0aaba63752b1632310e",
+          "bytes": 18162
+        },
+        {
+          "path": "data/quran/049.json",
+          "sha256": "07d43bb051c7677715b289a62afd529a6ac5b86b174e0225aa157f6c8b080f6a",
+          "bytes": 10948
+        },
+        {
+          "path": "data/quran/050.json",
+          "sha256": "64202c91d02aa8b77cd94a5910ad1ef4f14f3a82d59ded7b71117c78335e12ef",
+          "bytes": 12488
+        },
+        {
+          "path": "data/quran/051.json",
+          "sha256": "cb443070eb2138c2aa91ad9ef9184bf8c2f42f4759ee0ff1b328139c945f608d",
+          "bytes": 13291
+        },
+        {
+          "path": "data/quran/052.json",
+          "sha256": "1f8fcd6dd92b42adfa83d107acfd8d3a08ebc944d876c59e0651bbe296d0e0d6",
+          "bytes": 11504
+        },
+        {
+          "path": "data/quran/053.json",
+          "sha256": "c33073400bd49b6a573d0d46140c51b2a13d3c83a0237f419732f607401af17d",
+          "bytes": 12851
+        },
+        {
+          "path": "data/quran/054.json",
+          "sha256": "143612657b623ffc684cf79f8848490fa59e81b44f251917332a5607ac3ec689",
+          "bytes": 12837
+        },
+        {
+          "path": "data/quran/055.json",
+          "sha256": "d5481d9e1e62a69c1447e87e260c67a11e12530ff5cf3263cb7dca356f11c800",
+          "bytes": 14694
+        },
+        {
+          "path": "data/quran/056.json",
+          "sha256": "58e6290525654331a5ea2f255bdbe90bdacb48d2f16915d2d18b1d649ddf2459",
+          "bytes": 16115
+        },
+        {
+          "path": "data/quran/057.json",
+          "sha256": "73eccbe31101a1c9a0fb775e8fd7db78d11e4c2813f2c02ea21b83ba414f100c",
+          "bytes": 18291
+        },
+        {
+          "path": "data/quran/058.json",
+          "sha256": "85a6cf12b450eb27be25cda5fa133f5fd2f00332ef63987679395c0abec960f2",
+          "bytes": 14736
+        },
+        {
+          "path": "data/quran/059.json",
+          "sha256": "2e0c39544447c89ab1ac89e0b67803bda8c625610e5877fb0f87368f34e5e3ae",
+          "bytes": 14235
+        },
+        {
+          "path": "data/quran/060.json",
+          "sha256": "4017e3281a0d6521eac7aab2a9488510a68b0f02e8356c517e8294559a26ec0e",
+          "bytes": 11113
+        },
+        {
+          "path": "data/quran/061.json",
+          "sha256": "9c249107ee006f3cfb5d5ea942c26d7b0cc492214e1e16ccb3deef7a6204ca4f",
+          "bytes": 7028
+        },
+        {
+          "path": "data/quran/062.json",
+          "sha256": "d27a1bd088e7a213939193e2e827f9a64981909da56e733b0728957cab8f6b21",
+          "bytes": 5564
+        },
+        {
+          "path": "data/quran/063.json",
+          "sha256": "c935b4b23d8a51681509e7860f65c5f1276f9645415bbe8136cabbe8cbe8b47c",
+          "bytes": 5973
+        },
+        {
+          "path": "data/quran/064.json",
+          "sha256": "6395f4d2225ec37f8770d5dc7e13a926b7c8fd7ac045e3802dd0880c0bb53b53",
+          "bytes": 8211
+        },
+        {
+          "path": "data/quran/065.json",
+          "sha256": "725bd8497f4e8b4ef1a8fb20be48745aa0755c07fcdfa753a75d84fc5a577cfb",
+          "bytes": 8947
+        },
+        {
+          "path": "data/quran/066.json",
+          "sha256": "a7ea2876cef655cfd18cac167cb3c47f940d2379e274c5347f5c7576364f547b",
+          "bytes": 7942
+        },
+        {
+          "path": "data/quran/067.json",
+          "sha256": "7ad81d51bf4be1d27334612db505c0960c2f535cf228973d2e6c85af56301dcc",
+          "bytes": 10563
+        },
+        {
+          "path": "data/quran/068.json",
+          "sha256": "c089dd642b540657224d9468ced665e8deb7a05a3ddf3c481ade4384322114d4",
+          "bytes": 11312
+        },
+        {
+          "path": "data/quran/069.json",
+          "sha256": "69a59f6194692c9cbe16ff14852fdffb2448ea19112c81214dcd5a8f6853c934",
+          "bytes": 10103
+        },
+        {
+          "path": "data/quran/070.json",
+          "sha256": "65dd7424645e21057773e838d6368b67c2993383b7e57583414d391fdbb27f57",
+          "bytes": 8574
+        },
+        {
+          "path": "data/quran/071.json",
+          "sha256": "1b2481ba73ade18ef83ed7dfbbd104d4c063b68af997dab5e5f19af29c0f6155",
+          "bytes": 7772
+        },
+        {
+          "path": "data/quran/072.json",
+          "sha256": "29a56f5885b90b4f35deea9524106d8efcef75eeb0d7dc3514c788fb2a58d17b",
+          "bytes": 9148
+        },
+        {
+          "path": "data/quran/073.json",
+          "sha256": "9aa48a18aba4b6319196499422ca2624143c742f078147a70182385e416d2678",
+          "bytes": 6832
+        },
+        {
+          "path": "data/quran/074.json",
+          "sha256": "31ca221ee206f8861fdb75b64ceb3c396c3961794540d37390be45fff2dac62e",
+          "bytes": 9866
+        },
+        {
+          "path": "data/quran/075.json",
+          "sha256": "21b2888229c5abeedb89bb2cbb67d67f24e5d8d6b92222c1418f119732995d06",
+          "bytes": 6704
+        },
+        {
+          "path": "data/quran/076.json",
+          "sha256": "adfba46a4d275f2c8ac92f71cfab35a14c4f93453d39f3dd20baa88b5a80b276",
+          "bytes": 8837
+        },
+        {
+          "path": "data/quran/077.json",
+          "sha256": "18cd77cd659a0417a400d71ae389380c0e7b2272cdba6a8d9661a5d877dd8652",
+          "bytes": 8030
+        },
+        {
+          "path": "data/quran/078.json",
+          "sha256": "658121389c7b3a02a9811bf5ced6f01494bea80ad5b21e04682f632179c21e4a",
+          "bytes": 7202
+        },
+        {
+          "path": "data/quran/079.json",
+          "sha256": "6df972b8308f7be7b42ee1190c7b2ec4024df36c5100538e93e1d7ac32b32d17",
+          "bytes": 7742
+        },
+        {
+          "path": "data/quran/080.json",
+          "sha256": "8346105cc0dcb5c3d5be561587350ff99e94aeb1fc5a360dfadb6c07bea53e87",
+          "bytes": 6114
+        },
+        {
+          "path": "data/quran/081.json",
+          "sha256": "e33e450db2a25ed903e29425059a72fc1616f23b91bb2fa8828355592304b103",
+          "bytes": 4522
+        },
+        {
+          "path": "data/quran/082.json",
+          "sha256": "aff67b41b2fc21fc76ffbfd5d0a30cb26a599f347e56facb786c886c40c930ca",
+          "bytes": 3326
+        },
+        {
+          "path": "data/quran/083.json",
+          "sha256": "b14ed6fe29008184e8636d1b6507ac09d1d37a4ff38ebe112530c1cdfc031a32",
+          "bytes": 6789
+        },
+        {
+          "path": "data/quran/084.json",
+          "sha256": "d6a61f22e439fc1b4684300d7b8156b22b54ffee95de8403df06bf69503ff288",
+          "bytes": 4466
+        },
+        {
+          "path": "data/quran/085.json",
+          "sha256": "4fb4db49556d468dceaefecb372ea7d78c8cf497566b62f09346e5c280137b47",
+          "bytes": 4281
+        },
+        {
+          "path": "data/quran/086.json",
+          "sha256": "40e5183c12f97c52322e581a5216a183ac898f8d9ad17c35d7389d18e3c73c6c",
+          "bytes": 2667
+        },
+        {
+          "path": "data/quran/087.json",
+          "sha256": "585d6ea5e1b4e52557459043933cd43033f651a83f5cc2786469ba7ab9c1cac0",
+          "bytes": 3064
+        },
+        {
+          "path": "data/quran/088.json",
+          "sha256": "0ff1a71896836f77b193d3fc2912d9443c310a9b31f3df84c7a001034c1683a6",
+          "bytes": 3999
+        },
+        {
+          "path": "data/quran/089.json",
+          "sha256": "d4e6456a9a7790a048df7dc124b91a28b30d77163138e9e5a1ff57cebf825d34",
+          "bytes": 5515
+        },
+        {
+          "path": "data/quran/090.json",
+          "sha256": "02e2fa2d3ff88bd6368d1aee9ab7d05086c377e03061b14248934781e09d8318",
+          "bytes": 3407
+        },
+        {
+          "path": "data/quran/091.json",
+          "sha256": "6b9b3577e5202bb37de8bad2f3ad43a4200c22642bcb4aaa13a5774e8b3a67fe",
+          "bytes": 2681
+        },
+        {
+          "path": "data/quran/092.json",
+          "sha256": "6f01f07f92bac9cc688d651b14f4849045628edc519e0d46d94ca43d78e0ba07",
+          "bytes": 3331
+        },
+        {
+          "path": "data/quran/093.json",
+          "sha256": "5c28bffecf21f584b98212fad705af1b44f948a9d1e4cbe6c49bf619245e4a5a",
+          "bytes": 1933
+        },
+        {
+          "path": "data/quran/094.json",
+          "sha256": "305da2666963189a4015a520f00235ee09ab436828971e55fcf3ae2d51a1d032",
+          "bytes": 1310
+        },
+        {
+          "path": "data/quran/095.json",
+          "sha256": "a728f9868861934a4fa6264079a9c4b6aace3f10a2047ec7c2562c4dc2623b81",
+          "bytes": 1522
+        },
+        {
+          "path": "data/quran/096.json",
+          "sha256": "7138213009bdc9d17f6189165e4982b7abe98b3d0a9cc045d9191ef3a68709de",
+          "bytes": 2984
+        },
+        {
+          "path": "data/quran/097.json",
+          "sha256": "8b8337aab42947225a150f2edaf031860070c6fdf9be31af410e85810d8d1892",
+          "bytes": 1186
+        },
+        {
+          "path": "data/quran/098.json",
+          "sha256": "dba481a87b082275293be086a50a7c02ba0b73a9be6f1f31fa9a7dee1d51558f",
+          "bytes": 3225
+        },
+        {
+          "path": "data/quran/099.json",
+          "sha256": "45da55fee2863d1e5660ddec2092effb5fc52cebdd1c772fcaa4c5ef27206b4a",
+          "bytes": 1612
+        },
+        {
+          "path": "data/quran/100.json",
+          "sha256": "00772b5d1b9a2bb5ee14a159d41e835acae50d58c36607bcbeef561065968853",
+          "bytes": 1860
+        },
+        {
+          "path": "data/quran/101.json",
+          "sha256": "37c6f3bcbab2a7a84cd8404033c184fe0f49b72c5aa8e252554ee689bc69eec7",
+          "bytes": 1752
+        },
+        {
+          "path": "data/quran/102.json",
+          "sha256": "8bc37acb273b8c8cc84f27d7401901b7a550339442c5eef1e3b10adbe787fcf1",
+          "bytes": 1386
+        },
+        {
+          "path": "data/quran/103.json",
+          "sha256": "54c386b8cb5601fa692d3507e5e3f206719c2225cba7281a4d0b679780db05c0",
+          "bytes": 775
+        },
+        {
+          "path": "data/quran/104.json",
+          "sha256": "56288169a784fc664acd7130aee4323a9bcd6184aea31c2bcbad25eadeb49135",
+          "bytes": 1544
+        },
+        {
+          "path": "data/quran/105.json",
+          "sha256": "5a12bcfacc684c457c09d2cb72196f742def033bbb7267fc38b36160c0265c33",
+          "bytes": 1061
+        },
+        {
+          "path": "data/quran/106.json",
+          "sha256": "1c3392038e0762476f6420e53d7445212ea3b42fc96eb9d4e550bdac3dab57c1",
+          "bytes": 910
+        },
+        {
+          "path": "data/quran/107.json",
+          "sha256": "56359610077c1b7c2af439d9ff075751a10cb8c2085743edfa0c63d12c2703ef",
+          "bytes": 1229
+        },
+        {
+          "path": "data/quran/108.json",
+          "sha256": "67997be1630e2a5468152d12966ae9ecded1ee79f54f77111931f97c8f5a5205",
+          "bytes": 646
+        },
+        {
+          "path": "data/quran/109.json",
+          "sha256": "8f4257ecc0736e0bd6825ee952773b46ece4992e4fd453239fef8561495f2705",
+          "bytes": 1113
+        },
+        {
+          "path": "data/quran/110.json",
+          "sha256": "ca80a3c2b11e6abdffa4babee58368801c2b52a90c9e81784f83a1476df3b7e4",
+          "bytes": 889
+        },
+        {
+          "path": "data/quran/111.json",
+          "sha256": "f096476e0283d91b20c86119c56b6b8969ac60a3487b625f3222a358a84dfa63",
+          "bytes": 1013
+        },
+        {
+          "path": "data/quran/112.json",
+          "sha256": "10f8c4bf85a7b0621e3c8701e759a8680fd38d2378f0386a3ac7920730ce7e05",
+          "bytes": 694
+        },
+        {
+          "path": "data/quran/113.json",
+          "sha256": "7695658167f5a5f992c9ca1d21f263592fc176591f9268e9d1d1d7b120534e1c",
+          "bytes": 918
+        },
+        {
+          "path": "data/quran/114.json",
+          "sha256": "347100ba833802ba6153f4a6aa4ca14d7e194312bad31b472aaab72decbc5b3b",
+          "bytes": 974
+        },
+        {
+          "path": "data/quran/index.json",
+          "sha256": "08347b1d7f9f83ddaaa63989f962b91f2e052811e6d7578103c42d1c96b384b5",
+          "bytes": 16724
+        }
+      ]
+    },
+    {
+      "id": "hadith",
+      "source": "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ (ara-*/eng-* editions)",
+      "license": "Public domain (Unlicense) - verified from the dataset LICENSE file",
+      "fetchDate": "2026-12-01T08:52:54.873Z",
+      "files": [
+        {
+          "path": "data/hadith/bukhari.json",
+          "sha256": "be996a61ec41abf4ebc90acb275621f1f68879d6e6ac81df375dac58da85e201",
+          "bytes": 13222866
+        },
+        {
+          "path": "data/hadith/muslim.json",
+          "sha256": "d718769bdec9d8017f58eb02c6f7faa1a9c621bb5a6b86f30cee85761a29af58",
+          "bytes": 11252959
+        },
+        {
+          "path": "data/hadith/nawawi.json",
+          "sha256": "a505de296fff3676c7c0da3617fddc730c9509a38e73ffbd22ca80791d5f760f",
+          "bytes": 75507
+        }
+      ]
+    },
+    {
+      "id": "adhkar",
+      "source": "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/adhkar.json",
+      "attribution": "Hisn al-Muslim corpus by Saeed bin Ali al-Qahtani; recitation metadata by Hamad al-Daryhim, per the dataset README",
+      "fetchDate": "2026-12-01T08:52:54.873Z",
+      "files": [
+        {
+          "path": "data/adhkar/hisn-almuslim.json",
+          "sha256": "a44c8738d7e35b359848bbb45f8573187f280e5bb7c0cdb270a7e8a8cabff85e",
+          "bytes": 109212
+        }
+      ]
+    }
+  ]
+}
