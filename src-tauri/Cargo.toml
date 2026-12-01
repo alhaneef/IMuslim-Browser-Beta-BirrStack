@@ -1,0 +1,25 @@
+[package]
+name = "imuslim-browser"
+version = "0.1.0"
+description = "IMuslim Browser — a lightweight, Akhirah-focused browser for Muslims"
+authors = ["alhaneef"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.7", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-notification = "2.8"
+tauri-plugin-single-instance = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+keyring = "4.2"
+
+[lib]
+name = "imuslim_browser_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "imuslim-browser"
+path = "src/main.rs"

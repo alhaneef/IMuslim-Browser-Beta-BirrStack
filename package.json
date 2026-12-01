@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
     "birrstack-core": "^0.1.4",
     "birrstack-emulator": "^0.1.1",
     "birrstack-native": "^0.1.1"

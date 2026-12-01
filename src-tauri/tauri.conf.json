@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "IMuslim Browser",
+  "version": "0.1.0",
+  "identifier": "com.imuslim.browser",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "IMuslim Browser",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 480,
+        "minHeight": 480,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://en.wikipedia.org https://api.duckduckgo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "appimage", "dmg"],
+    "icon": [],
+    "android": {
+      "minSdkVersion": 24
+    }
+  }
+}

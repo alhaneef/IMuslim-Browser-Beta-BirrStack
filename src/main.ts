@@ -11,12 +11,14 @@ import App from './App.birr';
 import { installRouter } from './lib/core/router';
 import { initSettings } from './lib/stores/settings';
 import { initCapabilities } from './lib/core/capabilities';
+import { registerTauriBridge } from './lib/core/tauri-bridge';
 import './styles/tokens.css';
 import './styles/base.css';
 
 installRouter();
 initSettings();
 initCapabilities();
+registerTauriBridge();
 
 const host = document.getElementById('app');
 if (!host) {
