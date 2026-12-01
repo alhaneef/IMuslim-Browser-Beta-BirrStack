@@ -6,9 +6,9 @@ Version: 1.0 — binding for the Alpha Preview 0.00001 rebuild. Hijri-first: 21 
 
 ## 0. Policy (answers the owner directive directly)
 
-1. **No system WebView is used anywhere.** The previous alpha message "This page opens in the native engine viewport of the installed app build" was the symptom of a WebView2/OS-webview architecture; that architecture is superseded.
-2. **No external runtime dependencies.** Every shell carries its own engine inside the installer: the user downloads one file per OS and installs; nothing else is downloaded or required.
-3. **Built-in Blink (Chromium) first, other engines supported.** Desktop embeds Chromium (Blink); Android embeds Gecko — both are real browser engines bundled in-app, each upgradeable to the other engine family in later milestones.
+1. **Gecko is retired, permanently.** Out of reverence for ALLAH's Exalted Word in Surah al-Ankabut (29:41) — "the flimsiest of houses is the spider's house" — no spider-named engine (Gecko) is used anywhere in this project, for any component, at any time. This is a binding product decision, not a technical judgment.
+2. **Chromium (Blink) is the engine family on every platform.** The desktop shell embeds a self-contained Chromium. The Android shell renders through the platform's evergreen Chromium engine (the System WebView component, which is Chromium/Blink, updated independently via Play) — the same engine family, never a Gecko engine, never a bundled third-party webview shell.
+3. **No external runtime dependencies.** Every shell carries what it needs inside the installer: the user downloads one file per OS and installs; nothing else is downloaded or required.
 4. **Unbloat is architectural, not cosmetic**: no bundled devtools for end users, no default extensions, no plugin scaffolding, no GPU shader caches beyond the engine's own, background throttling for suspended tabs, single-window shell, lazy engine surfaces (one foreground page at a time; suspended tabs are O(KB) records — BENCHMARKS.md).
 
 ## 1. Live-verified version matrix (fetched 01-12-2026, sources recorded)
@@ -17,10 +17,10 @@ Version: 1.0 — binding for the Alpha Preview 0.00001 rebuild. Hijri-first: 21 
 | --- | --- | --- | --- |
 | Desktop engine | Chromium **156.0.8078.109** | releases.electronjs.org releases.json entry for electron 45.5.0 | HTTP 200, field `chrome` |
 | Desktop shell | Electron **45.5.0** (npm `latest`) | registry.npmjs.org/electron/latest | HTTP 200 |
-| Android engine | GeckoView **161.0.20261118180411** (Gecko 161) | maven.mozilla.org geckoview maven-metadata.xml `<release>` | HTTP 200 |
+| Android engine | Chromium (Blink) via the platform's evergreen WebView component; system build tracked live per device | android Documentation: the WebView is Chromium-powered and Play-updated; the app asserts and records the engine at runtime via `WebView.getCurrentWebViewPackage()` | recorded in the release record |
 | Android toolchain | Java **21.0.13** (installed), AGP stable 8.x line, platforms 34-37 present | local `java -version`; dl.google.com repository2-3.xml | HTTP 200 |
 
-Rebuild rule: bump versions by re-running the three HTTP checks; never write an engine version from memory (protocol Section 2).
+Rebuild rule: bump versions by re-running the HTTP checks; never write an engine version from memory (protocol Section 2).
 
 ## 2. Shell contracts (both shells implement the SAME interface)
 
@@ -28,7 +28,7 @@ Rebuild rule: bump versions by re-running the three HTTP checks; never write an 
 
 - `navigate(url)` / `onUrlChange(cb)` — omnibox ↔ engine session.
 - `canGoBack/canGoForward/goBack/goForward/reload` — navigation controls.
-- `requestPermission(kind, reason)` → granted|denied — onboarding + runtime (maps to Chromium permission handlers / GeckoView permission delegates).
+- `requestPermission(kind, reason)` → granted|denied — onboarding + runtime (maps to Chromium permission handlers on desktop and `WebChromeClient.onPermissionRequest` + Android runtime permissions on Android).
 - `openExternal(url)` — real OS browser handoff from the web alpha.
 - `clipPage(): { title, url, text }` — page → Notes/PM capture.
 - `notify(title, body)` — engine-native notifications (no third-party service).
@@ -41,11 +41,12 @@ Rebuild rule: bump versions by re-running the three HTTP checks; never write an 
 - Unbloat settings: `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`, no remote module, CSP preserved, devtools closed by default, `backgroundThrottling` enabled, spellcheck off by default (user toggle), no autoupdater, no crash reporter.
 - Packaging: electron-builder NSIS (Windows) + AppImage (Linux) **built locally in this workspace**; artifacts carry the app icon set and are SHA-256 checksummed; Windows Authenticode honestly documented as unavailable without a certificate (release notes state it).
 
-## 4. Android shell (GeckoView, built-in Gecko)
+## 4. Android shell (Chromium/Blink via the platform's evergreen engine)
 
-- `shell-android/`: single-activity Kotlin app; `GeckoSession` renders the bundled BirrStack UI (assets) and remote pages in the same engine; the web tab strip drives `loadUri`; messaging via a WebExtension channel implementing ShellBridge.
-- Permissions: GeckoView `PermissionDelegate` → runtime prompts mapped to onboarding steps; downloads via `DownloadDelegate` into SAF.
-- No NDK, no system WebView, no Play Services dependency; minSdk 24.
+- `shell-android/`: single-activity Kotlin app; the platform `WebView` — which IS Chromium/Blink, Play-updated — renders the bundled BirrStack UI (assets) and remote pages in the same engine surface; the web tab strip drives `loadUrl`; messaging via `addJavascriptInterface` implementing ShellBridge (`window.imuslimShell`, the exact shape the desktop preload exposes).
+- Unbloat and hygiene: JS on, DOM storage on, safe-browsing strict, `setAllowFileAccess` scoped to bundled assets only, no third-party cookie persistence beyond the engine default, remote debugging off in release.
+- Permissions: `WebChromeClient.onPermissionRequest` → runtime prompts mapped to onboarding steps (camera/mic), `POST_NOTIFICATIONS` for salah/adhkar reminders, DownloadListener into the system Downloads via DownloadManager.
+- No NDK, no Play Services dependency; minSdk 24; a fully self-contained Chromium-on-Android remains blocked by Chromium's non-redistributable Android embedding — the evergreen Chromium WebView is the honest Chromium engine on Android (recorded decision).
 - Signing: release keystore generated locally with keytool (free signing, documented); APK signed with apksigner v2 scheme — verified byte-level before release.
 
 ## 5. Web alpha preview (in-browser)
@@ -54,7 +55,8 @@ Rebuild rule: bump versions by re-running the three HTTP checks; never write an 
 
 ## 6. Roadmap engines (documented, not shipped in alpha)
 
-- Gecko/WebKit alternates on desktop (WebDriver/CEF forks) — evaluation notes here before any code.
-- Chromium-for-Android as a library is not publicly redistributable in sideloadable form; GeckoView is the honest self-contained Android engine today; re-evaluate each major release.
+- Gecko is excluded permanently (Surah al-Ankabut 29:41) — it will not be evaluated, embedded, or shipped in any future release.
+- WebKit alternates on desktop — evaluation notes here before any code; Chromium remains the shipped engine.
+- A fully self-contained Chromium on Android (no platform component) is re-evaluated each major release against Chromium's redistribution terms; the evergreen Chromium WebView is the current honest engine.
 
 Astaghfirullaaha wa atoobu ilayh.
