@@ -128,5 +128,16 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Harness/compiler findings fixed: inline `type` imports in `.birr` scripts break the compiler's import scanner (JS-only rule now proven by a parse failure); a resolver contract mismatch (refs vs raw query) caught by the live browser test and covered by the unit suite.
 - Gates: vitest 198/198 green, tsc clean, build green (209.49 kB raw / 50.51 kB gzip with nine apps).
 - Live battle test: instant answer "Al-Baqara 2:255" (969 chars of Ayat al-Kursi) rendered offline; 8 ranked results fetched live through the Wikipedia adapter; the DuckDuckGo adapter timing out in the sandbox rendered its honest health note; sacred Uthmani text preserved verbatim (the test asserts the alef-wasla form rather than a normalized string).
+- Commit `d27153f` pushed and verified by hash.
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M12: settings, browser-data import, and the Hijri calendar
+
+- `import-parsers.ts` (SPEC Section 4.6): bookmarks from Chrome/Edge JSON, Firefox JSON, and the Netscape HTML export with folder-path fidelity and add-date preservation; passwords from the Chrome/Edge CSV dialect (BOM, quoted commas) and the Firefox logins JSON. Parsers are size-bounded (50 MB), row-bounded, https-aware (http bookmarks kept as user data, credentials https-only), and report per-row skip reasons; 7 unit tests across all five dialects. Secrets are parsed in memory only — the web preview reports and never persists plaintext (the encrypted credential store is the native shell's, M13), stated plainly in the UI.
+- `bookmarks.ts`: the bookmarks store as the import target — normalized, URL-deduped merge, 5000-item bound.
+- `Settings.birr`: theme (light/dark/system), language, tab live-budget editor, the import UI with per-format report readouts, and the about card.
+- `Calendar.birr`: the Hijri-first month grid (Umm al-Qura month lengths computed from first-of-month differences), month navigation, Gregorian secondary under every Hijri day, today marked, and the Hijri-first today card. Route added to the internal router.
+- Harness-caught defect fixed: the today-marker was vacuously true for every day of the viewed month (the roundtrip day always equals d) — corrected to compare the viewed month against today and verified live: exactly one cell marked, day 21.
+- Gates: vitest 205/205 green, tsc clean, build green (235.91 kB raw / 56.41 kB gzip with eleven apps).
+- Live battle test: settings renders the five appearance controls and two import inputs; the calendar renders Jumada al-Akhirah 1448 AH with 29 days and today (21) highlighted.
 
 Astaghfirullaaha wa atoobu ilayh.

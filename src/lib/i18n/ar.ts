@@ -193,4 +193,21 @@ export const ar: Record<TranslationKey, string> = {
   'search.searching': 'جارٍ البحث...',
   'search.empty': 'أدخل استعلامًا فوق، أو إجابة فورية مثل ayah 2:255 أو hadith nawawi 13 أو hijri 21/06/1448.',
   'search.noResults': 'لا نتائج. سطر حالة الموفرات فوق يبيّن أيها أجاب.',
+
+  'settings.tabs': 'التبويبات',
+  'settings.import': 'الاستيراد من المتصفحات الأخرى',
+  'settings.importDesc': 'صدّر العلامات أو كلمات السر من كروم أو إيدج أو فَيَرفُكس من المتصفح نفسه، ثم اختر ملف التصدير هنا. لا شيء يترك جهازك.',
+  'settings.importBookmarks': 'ملف العلامات (JSON أو HTML)',
+  'settings.importPasswords': 'ملف كلمات السر (CSV أو JSON)',
+  'settings.importBookmarksReport': 'العلامات: قُرئ {read}، حُفظ {kept}، تُخُطي {skipped} (المكرر وغير الويب).',
+  'settings.importPasswordsReport': 'كلمات السر: قُرئ {read}، حُفظ {kept}، تُخُطي {skipped}.',
+  'settings.importPasswordsNote': 'تُخزَّن الأسرار مشفَّرة في نسخة التطبيق؛ وواجهة الويب هذه تحلل وتُبلغ دون تخزينها.',
+  'settings.importTooLarge': 'الملف يتجاوز حد الاستيراد 50 ميغابايت.',
+  'settings.importFailed': 'تعذّر تحليل الملف بالصيغة المختارة.',
+  'settings.bookmarkCount': 'العلامات المخزّنة',
+
+  'calendar.title': 'التقويم الهجري',
+  'calendar.prevMonth': 'الشهر السابق',
+  'calendar.nextMonth': 'الشهر التالي',
+  'calendar.today': 'اليوم',
 } as const;

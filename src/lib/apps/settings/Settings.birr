@@ -1,0 +1,293 @@
+<template>
+  <div class="settings">
+    <h1 class="page-title">{{ title }}</h1>
+
+    <section class="card">
+      <h2 class="card-title">{{ appearanceTitle }}</h2>
+      <div class="row">
+        <button birr:for="t in themeOptions" birr:key="t.id" class="choice-btn" birr:class="{ 'choice-on': settings.theme === t.id }" birr:on:click="setThemeChoice(t.id)" aria-pressed="{{ settings.theme === t.id }}">{{ t.label }}</button>
+      </div>
+      <div class="row">
+        <span class="row-label">{{ languageLabel }}</span>
+        <button class="choice-btn" birr:class="{ 'choice-on': settings.locale === 'en' }" birr:on:click="setLocaleChoice('en')" aria-pressed="{{ settings.locale === 'en' }}">{{ englishLabel }}</button>
+        <button class="choice-btn" birr:class="{ 'choice-on': settings.locale === 'ar' }" birr:on:click="setLocaleChoice('ar')" aria-pressed="{{ settings.locale === 'ar' }}">{{ arabicLabel }}</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ tabsTitle }}</h2>
+      <label class="row" for="live-budget">
+        <span class="row-label">{{ liveBudgetLabel }}</span>
+        <input id="live-budget" type="number" min="2" max="20" value="{{ liveBudget }}" birr:on:change="onBudgetChange" class="num-input" />
+      </label>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ importTitle }}</h2>
+      <p class="desc">{{ importDesc }}</p>
+
+      <div class="import-grid">
+        <label class="import-item" for="import-bookmarks">
+          <span class="row-label">{{ importBookmarksLabel }}</span>
+          <input id="import-bookmarks" type="file" accept=".json,.html,.htm" birr:on:change="importBookmarks" class="file-input" />
+        </label>
+        <label class="import-item" for="import-passwords">
+          <span class="row-label">{{ importPasswordsLabel }}</span>
+          <input id="import-passwords" type="file" accept=".csv,.json" birr:on:change="importPasswords" class="file-input" />
+        </label>
+      </div>
+
+      <p birr:if="importSummary" class="import-report" aria-live="polite">{{ importSummary }}</p>
+      <p birr:if="passwordNote" class="import-note">{{ passwordNote }}</p>
+      <p class="desc">{{ bookmarkCountLabel }}: {{ bookmarkCount }}</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">{{ aboutTitle }}</h2>
+      <p class="desc">{{ aboutVersion }}: {{ version }}</p>
+      <p class="desc">{{ aboutDescription }}</p>
+    </section>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { settings, setTheme, setLocale } from '../../stores/settings';
+import { setLiveBudget, session } from '../../core/tabs-store';
+import { mergeBookmarks, bookmarkCount } from '../../core/bookmarks';
+import {
+  parseBookmarksHtml,
+  parseChromeBookmarks,
+  parseFirefoxBookmarks,
+  parseFirefoxLogins,
+  parsePasswordsCsv
+} from '../../core/import-parsers';
+import { t } from '../../i18n';
+
+export default {
+  name: 'Settings',
+  setup() {
+    const importSummary = signal('');
+    const passwordNote = signal('');
+
+    const title = computed(() => t('settings.title'));
+    const appearanceTitle = computed(() => t('settings.appearance'));
+    const languageLabel = computed(() => t('settings.language'));
+    const englishLabel = computed(() => t('settings.language.english'));
+    const arabicLabel = computed(() => t('settings.language.arabic'));
+    const tabsTitle = computed(() => t('settings.tabs'));
+    const liveBudgetLabel = computed(() => t('chrome.live') + ' (2-20)');
+    const importTitle = computed(() => t('settings.import'));
+    const importDesc = computed(() => t('settings.importDesc'));
+    const importBookmarksLabel = computed(() => t('settings.importBookmarks'));
+    const importPasswordsLabel = computed(() => t('settings.importPasswords'));
+    const bookmarkCountLabel = computed(() => t('settings.bookmarkCount'));
+    const aboutTitle = computed(() => t('settings.about'));
+    const aboutVersion = computed(() => t('settings.about.version'));
+    const version = computed(() => '0.1.0');
+    const aboutDescription = computed(() => t('settings.about.description'));
+
+    const themeOptions = computed(() => [
+      { id: 'light', label: t('settings.theme.light') },
+      { id: 'dark', label: t('settings.theme.dark') },
+      { id: 'system', label: t('settings.theme.system') }
+    ]);
+
+    const settingsState = computed(() => settings.value);
+    const liveBudget = computed(() => session.value.liveBudget);
+    const bookmarkCountValue = computed(() => bookmarkCount.value);
+
+    function setThemeChoice(id) {
+      setTheme(id);
+    }
+
+    function setLocaleChoice(id) {
+      setLocale(id);
+    }
+
+    function onBudgetChange(e) {
+      setLiveBudget(Number(e.target.value));
+    }
+
+    async function readText(file) {
+      if (!file) return null;
+      if (file.size > 50 * 1024 * 1024) {
+        importSummary.value = t('settings.importTooLarge');
+        return null;
+      }
+      return file.text();
+    }
+
+    async function importBookmarks(e) {
+      const text = await readText(e.target.files && e.target.files[0]);
+      if (text === null) return;
+      let report;
+      try {
+        if (text.trimStart().startsWith('{')) {
+          report = parseChromeBookmarks(text);
+          if (report.total === 0) report = parseFirefoxBookmarks(text);
+        } else {
+          report = parseBookmarksHtml(text);
+        }
+      } catch {
+        importSummary.value = t('settings.importFailed');
+        return;
+      }
+      const mapped = [];
+      for (const item of report.items) {
+        mapped.push({
+          title: item.title || item.url,
+          url: item.url,
+          folder: item.folderPath.join(' / '),
+          createdAt: item.addedAt ?? Date.now()
+        });
+      }
+      const kept = mergeBookmarks(mapped);
+      importSummary.value = t('settings.importBookmarksReport', { read: report.total, kept, skipped: report.skipped.length });
+      e.target.value = '';
+    }
+
+    async function importPasswords(e) {
+      const file = e.target.files && e.target.files[0];
+      const text = await readText(file);
+      if (text === null) return;
+      let report;
+      try {
+        report = text.trimStart().startsWith('{') ? parseFirefoxLogins(text) : parsePasswordsCsv(text);
+      } catch {
+        importSummary.value = t('settings.importFailed');
+        return;
+      }
+      /* SPEC 4.6.3: secrets are re-encrypted into the local credential store by
+         the native shell (M13). The web preview parses and reports without ever
+         persisting plaintext; the buffers die with this page session. */
+      importSummary.value = t('settings.importPasswordsReport', { read: report.total, kept: report.items.length, skipped: report.skipped.length });
+      passwordNote.value = t('settings.importPasswordsNote');
+      e.target.value = '';
+    }
+
+    return {
+      title, appearanceTitle, languageLabel, englishLabel, arabicLabel,
+      tabsTitle, liveBudgetLabel, importTitle, importDesc, importBookmarksLabel,
+      importPasswordsLabel, bookmarkCountLabel, aboutTitle, aboutVersion,
+      version, aboutDescription,
+      settings: settingsState, themeOptions, liveBudget, bookmarkCount: bookmarkCountValue,
+      importSummary, passwordNote,
+      setThemeChoice, setLocaleChoice, onBudgetChange, importBookmarks, importPasswords
+    };
+  }
+};
+</script>
+
+<style scoped>
+.settings {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.card {
+  margin-top: var(--sp-4);
+}
+
+.card-title {
+  margin: 0 0 var(--sp-3) 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.row-label {
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.choice-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+  transition: background var(--dur-state) var(--ease-standard);
+}
+
+.choice-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.num-input {
+  height: 36px;
+  width: 90px;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-secondary);
+}
+
+.desc {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--text-2);
+}
+
+.import-grid {
+  margin-top: var(--sp-3);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-3);
+}
+
+@media (min-width: 640px) {
+  .import-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.import-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-control);
+  padding: var(--sp-3);
+}
+
+.file-input {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+.import-report {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-secondary);
+  color: var(--accent);
+}
+
+.import-note {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--warning);
+}
+</style>

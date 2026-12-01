@@ -112,7 +112,33 @@
         </svg>
       </button>
 
+      <button
+        class="rail-btn"
+        birr:class="{ 'rail-btn-active': isCalendar }"
+        birr:on:click="goCalendar"
+        aria-current="{{ isCalendar ? 'page' : 'false' }}"
+        aria-label="{{ calendarLabel }}"
+        title="{{ calendarLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 5.5h15v14h-15Z"/><path d="M4.5 9.5h15"/><path d="M8 3.5v4"/><path d="M16 3.5v4"/>
+        </svg>
+      </button>
+
       <div class="rail-spacer"></div>
+
+      <button
+        class="rail-btn"
+        birr:class="{ 'rail-btn-active': isSettings }"
+        birr:on:click="goSettings"
+        aria-current="{{ isSettings ? 'page' : 'false' }}"
+        aria-label="{{ settingsLabel }}"
+        title="{{ settingsLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/><path d="M12 4v2.2"/><path d="M12 17.8V20"/><path d="M4 12h2.2"/><path d="M17.8 12H20"/><path d="M6.3 6.3l1.6 1.6"/><path d="M16.1 16.1l1.6 1.6"/><path d="M17.7 6.3l-1.6 1.6"/><path d="M7.9 16.1l-1.6 1.6"/>
+        </svg>
+      </button>
 
       <button
         class="rail-btn"
@@ -181,6 +207,12 @@
       <div birr:if="isSearch" class="outlet">
         <Search />
       </div>
+      <div birr:if="isCalendar" class="outlet">
+        <Calendar />
+      </div>
+      <div birr:if="isSettings" class="outlet">
+        <Settings />
+      </div>
     </main>
 
     <SalahMode />
@@ -201,6 +233,8 @@ import Adhkar from './lib/apps/adhkar/Adhkar.birr';
 import Pm from './lib/apps/pm/Pm.birr';
 import Notes from './lib/apps/notes/Notes.birr';
 import Search from './lib/apps/search/Search.birr';
+import Calendar from './lib/apps/calendar/Calendar.birr';
+import Settings from './lib/apps/settings/Settings.birr';
 import ReminderModal from './lib/apps/adhkar/ReminderModal.birr';
 import { startReminders } from './lib/apps/adhkar/reminder';
 import TabStrip from './lib/shell/TabStrip.birr';
@@ -244,6 +278,8 @@ export default {
     const isProjects = computed(() => route.value === 'projects');
     const isNotes = computed(() => route.value === 'notes');
     const isSearch = computed(() => route.value === 'search');
+    const isCalendar = computed(() => route.value === 'calendar');
+    const isSettings = computed(() => route.value === 'settings');
 
     const localeCode = computed(() => locale());
     const dirValue = computed(() => dir.value);
@@ -257,6 +293,8 @@ export default {
     const projectsLabel = computed(() => t('nav.projects'));
     const notesLabel = computed(() => t('nav.notes'));
     const searchLabel = computed(() => t('nav.search'));
+    const calendarLabel = computed(() => t('calendar.title'));
+    const settingsLabel = computed(() => t('nav.settings'));
     const localeAria = computed(() => t('settings.language'));
 
     function goQuran() {
@@ -289,6 +327,14 @@ export default {
 
     function goSearch() {
       navigate('search');
+    }
+
+    function goCalendar() {
+      openInternal('calendar');
+    }
+
+    function goSettings() {
+      openInternal('settings');
     }
 
     /* Periodic adhkar reminders for the app lifetime (SPEC 8.3). */
@@ -329,12 +375,12 @@ export default {
     }
 
     return {
-      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, isProjects, isNotes, isSearch,
+      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, isProjects, isNotes, isSearch, isCalendar, isSettings,
       remoteTabActive, remoteTabTitle, remoteTabUrl, remoteNote,
       localeCode, dirValue, appLabel, dashLabel,
       quranLabel, hadithLabel, salahLabel, khatmLabel, localeAria,
       isLight, isDarkTheme, isSystem, themeAria, themeLabel, themeBtnLabel,
-      adhkarLabel, projectsLabel, notesLabel, searchLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, goProjects, goNotes, goSearch, cycleTheme, cycleLocale
+      adhkarLabel, projectsLabel, notesLabel, searchLabel, calendarLabel, settingsLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, goProjects, goNotes, goSearch, goCalendar, goSettings, cycleTheme, cycleLocale
     };
   }
 };

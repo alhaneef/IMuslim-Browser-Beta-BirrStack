@@ -14,6 +14,7 @@ export const ROUTES = [
   'projects',
   'notes',
   'search',
+  'calendar',
   'settings'
 ] as const;
 

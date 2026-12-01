@@ -193,6 +193,23 @@ export const en = {
   'search.searching': 'Searching...',
   'search.empty': 'Enter a query above, or an instant answer like ayah 2:255, hadith nawawi 13, or hijri 21/06/1448.',
   'search.noResults': 'No results found. The adapter health line above shows which providers answered.',
+
+  'settings.tabs': 'Tabs',
+  'settings.import': 'Import from other browsers',
+  'settings.importDesc': 'Export bookmarks or passwords from Chrome, Edge, or Firefox in that browser, then select the export file here. Nothing leaves the device.',
+  'settings.importBookmarks': 'Bookmarks export (JSON or HTML)',
+  'settings.importPasswords': 'Passwords export (CSV or JSON)',
+  'settings.importBookmarksReport': 'Bookmarks: read {read}, kept {kept}, skipped {skipped} (duplicates and non-web schemes).',
+  'settings.importPasswordsReport': 'Passwords: read {read}, kept {kept}, skipped {skipped}.',
+  'settings.importPasswordsNote': 'Secrets are stored encrypted in the app build; this web preview parses and reports without persisting them.',
+  'settings.importTooLarge': 'The file exceeds the 50 MB import bound.',
+  'settings.importFailed': 'The file could not be parsed in the selected format.',
+  'settings.bookmarkCount': 'Bookmarks stored',
+
+  'calendar.title': 'Hijri calendar',
+  'calendar.prevMonth': 'Previous month',
+  'calendar.nextMonth': 'Next month',
+  'calendar.today': 'Today',
 } as const;
 
 export type TranslationKey = keyof typeof en;
