@@ -106,5 +106,16 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Harness-caught defects fixed: a template/state key mismatch (`projectNameLabel`) that compiled into a ReferenceError, a missing `onMount` import in Notes, and the notes-schema validation-order type error.
 - Gates: vitest 175/175 green, tsc clean, build green (183.50 kB raw / 43.94 kB gzip with eight apps).
 - Live battle test: project "Quran memorization" created with its three status controls; a note created, saved, and listed with the Hijri-first Arabic date stamp.
+- Commit `19f3763` pushed and verified by hash.
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M10: browser chrome and tab session machinery
+
+- `tabs-schema.ts` + `tabs-store.ts`: the tab lifecycle state machine (SPEC Sections 4.1, 6) on BirrStack signals with schema-versioned persistence — internal and remote tabs, live-webview budget (2-20, default 8) with LRU suspension skipping pinned and active tabs, bounded history (50) with forward truncation, sanitized 64 KB draft snapshots, close with a real 25-deep undo (full records, not ids), pinning, and 200-tab session bounds. Remote URLs are https-only at the schema layer (http upgraded); javascript/file schemes are refused. 14 unit tests.
+- Chrome components: `TabStrip.birr` (role=tablist chips with active/suspended styling, per-tab close, new-tab button) and `Omnibox.birr` (submit-driven: internal routes reuse-or-create the active internal tab, https URLs create remote tabs, other queries hand off to IMuslim Search). Rail navigation now flows through the tab session (navigate-or-create on the active internal tab).
+- Khatm new-tab anchors installed at startup (SPEC 10.1): when the plan carries a newTab anchor, each new tab draws and commits the next unread range and surfaces it as a toast.
+- Remote-tab paint surface: the shell shows the tab's session record with an honest note that the engine viewport is the native build's (M13/ADR-002); no fake rendering ships.
+- Compiler findings recorded upstream (14: birr:class interpolated values emit broken codegen — object-literal form is the supported syntax; 15: regex literals containing "//" break the setup-key extraction — the scanner eats them as comments and later state keys vanish, producing misleading birr:model diagnostics). Both worked around with supported patterns.
+- Harness-caught defect fixed: the AyahWidget's two-signal update (index then surah) exposed a transient window to eager computed re-evaluation under worker load — reads are now bounds-guarded; verified with four consecutive full-suite green runs.
+- Gates: vitest 189/189 green (stability: 4x consecutive full-suite passes), tsc clean, build green (196.08 kB raw / 47.00 kB gzip with the full chrome).
 
 Astaghfirullaaha wa atoobu ilayh.

@@ -44,14 +44,16 @@ export default {
     const refDir = computed(() => (locale() === 'ar' ? 'rtl' : 'ltr'));
 
     const ready = computed(() => surah.value !== null);
-    const arabic = computed(() => {
+    /* Bounds-guarded reads: ayahIndex and surah update as two signals, and an
+       eager recompute can observe the transient pair (new index, old surah). */
+    const safeAyah = computed(() => {
       const s = surah.value;
-      return s ? s.ayahs[ayahIndex.value].t : '';
+      if (!s) return null;
+      const i = Math.min(ayahIndex.value, s.ayahs.length - 1);
+      return s.ayahs[i] ?? null;
     });
-    const translation = computed(() => {
-      const s = surah.value;
-      return s ? s.ayahs[ayahIndex.value].en || '' : '';
-    });
+    const arabic = computed(() => safeAyah.value?.t ?? '');
+    const translation = computed(() => safeAyah.value?.en || '');
     const refText = computed(() => {
       const s = surah.value;
       if (!s) return '';

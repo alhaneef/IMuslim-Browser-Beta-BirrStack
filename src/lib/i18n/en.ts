@@ -178,7 +178,14 @@ export const en = {
   'notes.delete': 'Delete',
   'notes.noNotes': 'No notes yet. Create one to begin.',
   'notes.edited': 'Edited',
-  'notes.searchEmpty': 'No notes match the search.'
+  'notes.searchEmpty': 'No notes match the search.',
+
+  'chrome.newTab': 'New tab',
+  'chrome.closeTab': 'Close tab',
+  'chrome.omniPlaceholder': 'Search or enter address',
+  'chrome.tabEngineNote': 'This page opens in the native engine viewport of the installed app build; the beta web shell tracks its session record below.',
+  'chrome.suspended': 'Suspended',
+  'chrome.live': 'Live',
 } as const;
 
 export type TranslationKey = keyof typeof en;

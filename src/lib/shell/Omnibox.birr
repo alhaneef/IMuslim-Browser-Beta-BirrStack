@@ -1,0 +1,103 @@
+<template>
+  <form class="omnibox" birr:on:submit="onSubmit">
+    <svg class="omni-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+    </svg>
+    <input class="omni-input" type="text" birr:model="value" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" />
+  </form>
+</template>
+
+<script>
+import { signal } from 'birrstack-core';
+import { createTab, navigateTab, session } from '../core/tabs-store';
+import { isRouteId, navigate } from '../core/router';
+import { t } from '../i18n';
+import { pushToast } from '../ui/toasts';
+
+export default {
+  name: 'Omnibox',
+  setup() {
+    const value = signal('');
+    const placeholder = signal(t('chrome.omniPlaceholder'));
+
+    function onSubmit(e) {
+      e.preventDefault();
+      const raw = value.value.trim();
+      if (raw.length === 0) return;
+      const active = session.value.activeId;
+
+      if (isRouteId(raw)) {
+        // Internal destination: reuse the active internal tab when present.
+        const tab = session.value.tabs.find((t) => t.id === active);
+        if (tab && tab.kind === 'internal') {
+          navigateTab(tab.id, raw);
+        } else {
+          createTab('internal', raw);
+        }
+        navigate(raw);
+        value.value = '';
+        const input = e.target.querySelector('input');
+        if (input) input.value = '';
+        return;
+      }
+
+      /* String checks instead of regex literals: the compiler's setup-key
+         extraction treats a "//" inside a regex literal as a line comment
+         and loses every later state key (BIRRSTACK_IMPROVEMENTS 15). */
+      const looksLikeUrl = raw.startsWith('https://') || raw.startsWith('http://') ||
+        /^[\w-]+(\.[\w-]+)+([/?#].*)?$/.test(raw);
+      if (looksLikeUrl) {
+        const url = raw.startsWith('http') ? raw : 'https://' + raw;
+        createTab('remote', url);
+        value.value = '';
+        const input = e.target.querySelector('input');
+        if (input) input.value = '';
+        return;
+      }
+
+      // Otherwise: hand the query to IMuslim Search (M11 route).
+      pushToast(t('nav.search'), raw, 4000);
+      navigate('search');
+      value.value = '';
+      const input = e.target.querySelector('input');
+      if (input) input.value = '';
+    }
+
+    return { value, placeholder, onSubmit };
+  }
+};
+</script>
+
+<style scoped>
+.omnibox {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-2) var(--sp-3);
+  padding-inline: var(--sp-3);
+  height: 36px;
+  border: 1px solid var(--border-1);
+  border-radius: 18px;
+  background: var(--surface-1);
+}
+
+.omnibox:focus-within {
+  border-color: var(--accent);
+  background: var(--surface-0);
+}
+
+.omni-icon {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.omni-input {
+  flex: 1;
+  border: none;
+  background: none;
+  color: var(--text-1);
+  font-size: var(--fs-secondary);
+  outline: none;
+  min-width: 0;
+}
+</style>

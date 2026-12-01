@@ -1,0 +1,151 @@
+<template>
+  <div class="tabstrip" role="tablist" aria-label="{{ chromeLabel }}">
+    <button birr:for="tab in items" birr:key="tab.id" role="tab" class="tab-chip" birr:class="{ 'tab-chip-active': tab.id === activeId, 'tab-chip-suspended': tab.state === 'suspended' }" birr:on:click="activate(tab.id)" aria-selected="{{ tab.id === activeId }}" title="{{ tab.label }}">
+      <span class="tab-title">{{ tab.title }}</span>
+      <button class="tab-close" birr:on:click="close(tab.id)" aria-label="{{ closeLabel }}"></button>
+    </button>
+    <button class="tab-new" birr:on:click="newTab" aria-label="{{ newTabLabel }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </div>
+</template>
+
+<script>
+import { computed } from 'birrstack-core';
+import { activateTab, closeTab, createTab, session } from '../core/tabs-store';
+import { isRouteId, navigate } from '../core/router';
+import { t } from '../i18n';
+
+export default {
+  name: 'TabStrip',
+  setup() {
+    const items = computed(() =>
+      session.value.tabs.map((tab) => {
+        const stateLabel = tab.state === 'suspended' ? t('chrome.suspended') : t('chrome.live');
+        return {
+          id: tab.id,
+          title: tab.title,
+          state: tab.state,
+          stateLabel,
+          /* single-interpolation label (multi-{{ }} attributes are broken codegen, BIRRSTACK_IMPROVEMENTS 8) */
+          label: stateLabel + ': ' + tab.title
+        };
+      })
+    );
+    const activeId = computed(() => session.value.activeId);
+    const newTabLabel = computed(() => t('chrome.newTab'));
+    const closeLabel = computed(() => t('chrome.closeTab'));
+    const chromeLabel = computed(() => t('chrome.newTab'));
+
+    function activate(id) {
+      const tab = session.value.tabs.find((t) => t.id === id);
+      if (!tab) return;
+      activateTab(id);
+      if (tab.kind === 'internal' && isRouteId(tab.target)) {
+        navigate(tab.target);
+      }
+    }
+
+    function close(id) {
+      closeTab(id);
+      const active = session.value.activeId;
+      if (active !== null) {
+        const tab = session.value.tabs.find((t) => t.id === active);
+        if (tab && tab.kind === 'internal' && isRouteId(tab.target)) navigate(tab.target);
+      }
+    }
+
+    function newTab() {
+      createTab('internal', 'dashboard');
+      navigate('dashboard');
+    }
+
+    return { items, activeId, newTabLabel, closeLabel, chromeLabel, activate, close, newTab };
+  }
+};
+</script>
+
+<style scoped>
+.tabstrip {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2) 0 var(--sp-2);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border-1);
+  overflow-x: auto;
+}
+
+.tab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 200px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: none;
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  cursor: pointer;
+}
+
+.tab-chip-active {
+  background: var(--surface-0);
+  border-color: var(--border-1);
+  color: var(--text-1);
+}
+
+.tab-chip-suspended .tab-title {
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-close {
+  display: grid;
+  place-items: center;
+  height: 16px;
+  width: 16px;
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--text-3);
+  border-radius: 4px;
+}
+
+.tab-close::before {
+  content: '\00d7';
+  font-size: 12px;
+  line-height: 1;
+}
+
+.tab-close:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+
+.tab-new {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+}
+
+.tab-new:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+</style>

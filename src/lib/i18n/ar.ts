@@ -178,5 +178,12 @@ export const ar: Record<TranslationKey, string> = {
   'notes.delete': 'حذف',
   'notes.noNotes': 'لا ملاحظات بعد. أنشئ واحدة للبدء.',
   'notes.edited': 'عُدّلت',
-  'notes.searchEmpty': 'لا ملاحظات تطابق البحث.'
-};
+  'notes.searchEmpty': 'لا ملاحظات تطابق البحث.',
+
+  'chrome.newTab': 'تبويب جديد',
+  'chrome.closeTab': 'إغلاق التبويب',
+  'chrome.omniPlaceholder': 'ابحث أو أدخل العنوان',
+  'chrome.tabEngineNote': 'تُعرض هذه الصفحة في منفذ المحرك الأصلي داخل نسخة التطبيق المثبتة؛ وتتتبع واجهة الويب التجريبية سجل جلستها أدناه.',
+  'chrome.suspended': 'معلّق',
+  'chrome.live': 'نشط',
+} as const;

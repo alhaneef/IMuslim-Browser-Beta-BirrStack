@@ -130,7 +130,17 @@
       </button>
     </nav>
 
+    <TabStrip />
+    <Omnibox />
+
     <main class="content">
+      <div birr:if="remoteTabActive" class="outlet">
+        <div class="remote-panel card">
+          <p class="remote-title">{{ remoteTabTitle }}</p>
+          <p class="remote-url" dir="ltr">{{ remoteTabUrl }}</p>
+          <p class="remote-note">{{ remoteNote }}</p>
+        </div>
+      </div>
       <div birr:if="isDashboard" class="outlet">
         <Dashboard />
       </div>
@@ -176,10 +186,16 @@ import Pm from './lib/apps/pm/Pm.birr';
 import Notes from './lib/apps/notes/Notes.birr';
 import ReminderModal from './lib/apps/adhkar/ReminderModal.birr';
 import { startReminders } from './lib/apps/adhkar/reminder';
+import TabStrip from './lib/shell/TabStrip.birr';
+import Omnibox from './lib/shell/Omnibox.birr';
+import { installKhatmAnchors } from './lib/shell/khatm-anchor';
 import Toaster from './lib/ui/Toaster.birr';
 import { currentRoute, onRouteChange, navigate } from './lib/core/router';
 import { settings, setTheme, setLocale } from './lib/stores/settings';
 import { dir, locale, t } from './lib/i18n';
+import { session, createTab, navigateTab } from './lib/core/tabs-store';
+
+installKhatmAnchors();
 
 /* eslint-disable-next-line no-unused-vars -- kept in sync with ThemeMode */
 const THEME_ORDER = ['light', 'dark', 'system'];
@@ -199,6 +215,15 @@ export default {
     const isSalah = computed(() => route.value === 'salah');
     const isKhatm = computed(() => route.value === 'khatm');
     const isAdhkar = computed(() => route.value === 'adhkar');
+
+    const remoteTab = computed(() => {
+      const tab = session.value.tabs.find((t) => t.id === session.value.activeId);
+      return tab && tab.kind === 'remote' ? tab : null;
+    });
+    const remoteTabActive = computed(() => remoteTab.value !== null);
+    const remoteTabTitle = computed(() => (remoteTab.value ? remoteTab.value.title : ''));
+    const remoteTabUrl = computed(() => (remoteTab.value ? remoteTab.value.target : ''));
+    const remoteNote = computed(() => t('chrome.tabEngineNote'));
     const isProjects = computed(() => route.value === 'projects');
     const isNotes = computed(() => route.value === 'notes');
 
@@ -216,31 +241,31 @@ export default {
     const localeAria = computed(() => t('settings.language'));
 
     function goQuran() {
-      navigate('quran');
+      openInternal('quran');
     }
 
     function goHadith() {
-      navigate('hadith');
+      openInternal('hadith');
     }
 
     function goSalah() {
-      navigate('salah');
+      openInternal('salah');
     }
 
     function goKhatm() {
-      navigate('khatm');
+      openInternal('khatm');
     }
 
     function goAdhkar() {
-      navigate('adhkar');
+      openInternal('adhkar');
     }
 
     function goProjects() {
-      navigate('projects');
+      openInternal('projects');
     }
 
     function goNotes() {
-      navigate('notes');
+      openInternal('notes');
     }
 
     /* Periodic adhkar reminders for the app lifetime (SPEC 8.3). */
@@ -255,8 +280,18 @@ export default {
        for multiple {{ }} in one attribute (docs/BIRRSTACK_IMPROVEMENTS.md 8). */
     const themeBtnLabel = computed(() => themeAria.value + ': ' + themeLabel.value);
 
+    function openInternal(route) {
+      const active = session.value.tabs.find((t) => t.id === session.value.activeId);
+      if (active && active.kind === 'internal') {
+        navigateTab(active.id, route);
+      } else {
+        createTab('internal', route);
+      }
+      navigate(route);
+    }
+
     function goDashboard() {
-      navigate('dashboard');
+      openInternal('dashboard');
     }
 
     function cycleTheme() {
@@ -271,7 +306,9 @@ export default {
     }
 
     return {
-      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, isProjects, isNotes, localeCode, dirValue, appLabel, dashLabel,
+      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, isProjects, isNotes,
+      remoteTabActive, remoteTabTitle, remoteTabUrl, remoteNote,
+      localeCode, dirValue, appLabel, dashLabel,
       quranLabel, hadithLabel, salahLabel, khatmLabel, localeAria,
       isLight, isDarkTheme, isSystem, themeAria, themeLabel, themeBtnLabel,
       adhkarLabel, projectsLabel, notesLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, goProjects, goNotes, cycleTheme, cycleLocale
