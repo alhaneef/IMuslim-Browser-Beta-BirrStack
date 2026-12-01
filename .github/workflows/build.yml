@@ -76,7 +76,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: Set up Android SDK (licenses, platform-tools, NDK)
+        # android-actions/setup-android@v3 fails since 2026-09-17: it requests
+        # the legacy "tools" package that Google removed from the SDK
+        # repository, so sdkmanager exits 1. The runner image already ships
+        # cmdline-tools; we accept the licenses and install only what the
+        # Tauri Android build needs (verified live: ndk;28.2.13676358 is
+        # present in dl.google.com/android/repository).
+        run: |
+          CMDTOOLS=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/ | sort -V | tail -1)
+          yes | "$CMDTOOLS/bin/sdkmanager" --licenses > /dev/null || true
+          "$CMDTOOLS/bin/sdkmanager" "platform-tools" "ndk;28.2.13676358" "build-tools;34.0.0" "platforms;android-34"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
@@ -101,6 +112,37 @@ jobs:
             echo "KEY_ALIAS=imuslim-ephemeral" >> $GITHUB_ENV
             echo "USING_SECRET_KEYSTORE=false" >> $GITHUB_ENV
           fi
+      - name: Inject release signing configuration into the generated Gradle project
+        # The Tauri v2 Android Gradle template carries no signingConfig and
+        # no keystore environment variables; an unsigned release APK is not
+        # installable. Gradle re-opens the android block, so appending an
+        # explicit signingConfig driven by environment variables is the
+        # supported way to make the release APK signed (verified against the
+        # upstream template).
+        run: |
+          cat >> src-tauri/gen/android/app/build.gradle.kts <<'EOF'
+
+          android {
+              val keystorePath = System.getenv("TAURI_ANDROID_KEYSTORE_PATH")
+              val keystorePassword = System.getenv("TAURI_ANDROID_KEYSTORE_PASSWORD")
+              val keystoreAlias = System.getenv("TAURI_ANDROID_KEY_ALIAS")
+              if (keystorePath != null && keystorePassword != null && keystoreAlias != null) {
+                  signingConfigs {
+                      create("release") {
+                          storeFile = file(keystorePath)
+                          storePassword = keystorePassword
+                          keyAlias = keystoreAlias
+                          keyPassword = keystorePassword
+                      }
+                  }
+                  buildTypes {
+                      getByName("release") {
+                          signingConfig = signingConfigs.getByName("release")
+                      }
+                  }
+              }
+          }
+          EOF
       - name: Build signed APK
         run: npx tauri android build --apk
         env:
