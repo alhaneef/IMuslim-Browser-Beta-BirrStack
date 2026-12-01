@@ -186,6 +186,13 @@ export const en = {
   'chrome.tabEngineNote': 'This page opens in the native engine viewport of the installed app build; the beta web shell tracks its session record below.',
   'chrome.suspended': 'Suspended',
   'chrome.live': 'Live',
+
+  'search.instantAnswers': 'Instant answers',
+  'search.results': 'Results',
+  'search.score': 'Relevance',
+  'search.searching': 'Searching...',
+  'search.empty': 'Enter a query above, or an instant answer like ayah 2:255, hadith nawawi 13, or hijri 21/06/1448.',
+  'search.noResults': 'No results found. The adapter health line above shows which providers answered.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -21,7 +21,8 @@ const BUILD_CSS_PATH = './assets/birrstack-styles.css';
 
 const PROD_CSP =
   "default-src 'self'; script-src 'self'; style-src 'self'; " +
-  "img-src 'self' data:; font-src 'self'; connect-src 'self'; " +
+  "img-src 'self' data:; font-src 'self'; " +
+  "connect-src 'self' https://en.wikipedia.org https://api.duckduckgo.com; " +
   "object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'";
 
 export function birrVitePlugin(): Plugin {

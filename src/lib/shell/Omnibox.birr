@@ -12,7 +12,6 @@ import { signal } from 'birrstack-core';
 import { createTab, navigateTab, session } from '../core/tabs-store';
 import { isRouteId, navigate } from '../core/router';
 import { t } from '../i18n';
-import { pushToast } from '../ui/toasts';
 
 export default {
   name: 'Omnibox',
@@ -55,8 +54,12 @@ export default {
         return;
       }
 
-      // Otherwise: hand the query to IMuslim Search (M11 route).
-      pushToast(t('nav.search'), raw, 4000);
+      // Otherwise: hand the query to IMuslim Search.
+      try {
+        window.sessionStorage.setItem('imuslim.searchQuery', raw);
+      } catch {
+        /* private mode */
+      }
       navigate('search');
       value.value = '';
       const input = e.target.querySelector('input');

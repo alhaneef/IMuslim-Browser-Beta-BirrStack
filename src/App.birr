@@ -99,6 +99,19 @@
         </svg>
       </button>
 
+      <button
+        class="rail-btn"
+        birr:class="{ 'rail-btn-active': isSearch }"
+        birr:on:click="goSearch"
+        aria-current="{{ isSearch ? 'page' : 'false' }}"
+        aria-label="{{ searchLabel }}"
+        title="{{ searchLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+        </svg>
+      </button>
+
       <div class="rail-spacer"></div>
 
       <button
@@ -165,6 +178,9 @@
       <div birr:if="isNotes" class="outlet">
         <Notes />
       </div>
+      <div birr:if="isSearch" class="outlet">
+        <Search />
+      </div>
     </main>
 
     <SalahMode />
@@ -184,6 +200,7 @@ import SalahMode from './lib/apps/salah/SalahMode.birr';
 import Adhkar from './lib/apps/adhkar/Adhkar.birr';
 import Pm from './lib/apps/pm/Pm.birr';
 import Notes from './lib/apps/notes/Notes.birr';
+import Search from './lib/apps/search/Search.birr';
 import ReminderModal from './lib/apps/adhkar/ReminderModal.birr';
 import { startReminders } from './lib/apps/adhkar/reminder';
 import TabStrip from './lib/shell/TabStrip.birr';
@@ -226,6 +243,7 @@ export default {
     const remoteNote = computed(() => t('chrome.tabEngineNote'));
     const isProjects = computed(() => route.value === 'projects');
     const isNotes = computed(() => route.value === 'notes');
+    const isSearch = computed(() => route.value === 'search');
 
     const localeCode = computed(() => locale());
     const dirValue = computed(() => dir.value);
@@ -238,6 +256,7 @@ export default {
     const adhkarLabel = computed(() => t('nav.adhkar'));
     const projectsLabel = computed(() => t('nav.projects'));
     const notesLabel = computed(() => t('nav.notes'));
+    const searchLabel = computed(() => t('nav.search'));
     const localeAria = computed(() => t('settings.language'));
 
     function goQuran() {
@@ -266,6 +285,10 @@ export default {
 
     function goNotes() {
       openInternal('notes');
+    }
+
+    function goSearch() {
+      navigate('search');
     }
 
     /* Periodic adhkar reminders for the app lifetime (SPEC 8.3). */
@@ -306,12 +329,12 @@ export default {
     }
 
     return {
-      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, isProjects, isNotes,
+      isDashboard, isQuran, isHadith, isSalah, isKhatm, isAdhkar, isProjects, isNotes, isSearch,
       remoteTabActive, remoteTabTitle, remoteTabUrl, remoteNote,
       localeCode, dirValue, appLabel, dashLabel,
       quranLabel, hadithLabel, salahLabel, khatmLabel, localeAria,
       isLight, isDarkTheme, isSystem, themeAria, themeLabel, themeBtnLabel,
-      adhkarLabel, projectsLabel, notesLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, goProjects, goNotes, cycleTheme, cycleLocale
+      adhkarLabel, projectsLabel, notesLabel, searchLabel, goDashboard, goQuran, goHadith, goSalah, goKhatm, goAdhkar, goProjects, goNotes, goSearch, cycleTheme, cycleLocale
     };
   }
 };

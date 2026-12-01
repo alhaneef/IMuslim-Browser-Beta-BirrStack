@@ -117,5 +117,16 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Compiler findings recorded upstream (14: birr:class interpolated values emit broken codegen — object-literal form is the supported syntax; 15: regex literals containing "//" break the setup-key extraction — the scanner eats them as comments and later state keys vanish, producing misleading birr:model diagnostics). Both worked around with supported patterns.
 - Harness-caught defect fixed: the AyahWidget's two-signal update (index then surah) exposed a transient window to eager computed re-evaluation under worker load — reads are now bounds-guarded; verified with four consecutive full-suite green runs.
 - Gates: vitest 189/189 green (stability: 4x consecutive full-suite passes), tsc clean, build green (196.08 kB raw / 47.00 kB gzip with the full chrome).
+- Commit `b56964b` pushed and verified by hash.
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M11: IMuslim Search client
+
+- `search-engine.ts`: the layered client (SPEC Section 5) — two keyless HTTPS adapters (Wikipedia, DuckDuckGo Instant Answer) with timeout-bounded, rate-limited, schema-validated responses; deterministic on-device ranker (term coverage + title boost, URL dedupe, zero behavioral profiling); pure instant-answer intent parser (`ayah s:a`, `hadith collection #n`, `hijri d/m/yyyy`); bang overrides (!w !g !b !ddg !a); fan-out orchestration where a failing adapter degrades to a health note and the pipeline continues. 10 unit tests including fixture-driven adapter payloads and the offline instant answers.
+- `dataset-lookup.ts`: offline instant answers from the bundled verified datasets — ayah text verbatim from the Uthmani corpus, hadith by the dataset's reference numbers, and Hijri→Gregorian via binary search over the Umm al-Qura calendar (round-trip verified against today's live-checked 21 Jumada al-Akhirah 1448 AH).
+- `Search.birr`: results page with the query box, instant-answer cards, ranked result cards (source + relevance score), the adapter health line, and the omnibox handoff (non-URL queries land here through sessionStorage). CSP updated with the explicit adapter host allow-list (connect-src: self, en.wikipedia.org, api.duckduckgo.com — SPEC 15.2).
+- Shell: search route, nav item, and the omnibox query handoff.
+- Harness/compiler findings fixed: inline `type` imports in `.birr` scripts break the compiler's import scanner (JS-only rule now proven by a parse failure); a resolver contract mismatch (refs vs raw query) caught by the live browser test and covered by the unit suite.
+- Gates: vitest 198/198 green, tsc clean, build green (209.49 kB raw / 50.51 kB gzip with nine apps).
+- Live battle test: instant answer "Al-Baqara 2:255" (969 chars of Ayat al-Kursi) rendered offline; 8 ranked results fetched live through the Wikipedia adapter; the DuckDuckGo adapter timing out in the sandbox rendered its honest health note; sacred Uthmani text preserved verbatim (the test asserts the alef-wasla form rather than a normalized string).
 
 Astaghfirullaaha wa atoobu ilayh.

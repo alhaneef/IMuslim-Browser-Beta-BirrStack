@@ -186,4 +186,11 @@ export const ar: Record<TranslationKey, string> = {
   'chrome.tabEngineNote': 'تُعرض هذه الصفحة في منفذ المحرك الأصلي داخل نسخة التطبيق المثبتة؛ وتتتبع واجهة الويب التجريبية سجل جلستها أدناه.',
   'chrome.suspended': 'معلّق',
   'chrome.live': 'نشط',
+
+  'search.instantAnswers': 'إجابات فورية',
+  'search.results': 'النتائج',
+  'search.score': 'الملاءمة',
+  'search.searching': 'جارٍ البحث...',
+  'search.empty': 'أدخل استعلامًا فوق، أو إجابة فورية مثل ayah 2:255 أو hadith nawawi 13 أو hijri 21/06/1448.',
+  'search.noResults': 'لا نتائج. سطر حالة الموفرات فوق يبيّن أيها أجاب.',
 } as const;

@@ -1,0 +1,264 @@
+<template>
+  <div class="search">
+    <div class="head-row">
+      <h1 class="page-title">{{ title }}</h1>
+      <button class="rerun-btn" birr:on:click="rerun">{{ searchAgainLabel }}</button>
+    </div>
+
+    <form class="query-row" birr:on:submit="onQuerySubmit">
+      <input class="query-input" type="text" birr:model="query" placeholder="{{ queryPlaceholder }}" aria-label="{{ queryPlaceholder }}" />
+    </form>
+
+    <section birr:if="hasInstant" class="instant" aria-label="{{ instantLabel }}">
+      <div birr:for="answer in instantAnswers" birr:key="answer.label" class="card instant-card">
+        <p class="instant-label">{{ answer.label }}</p>
+        <p class="instant-detail" dir="rtl" lang="ar">{{ answer.detail }}</p>
+      </div>
+    </section>
+
+    <p class="health" aria-live="polite">{{ healthText }}</p>
+
+    <p birr:if="!results && !searching" class="state-loading">{{ emptyLabel }}</p>
+    <p birr:if="searching" class="state-loading">{{ searchingLabel }}</p>
+
+    <section birr:if="results && results.length > 0" class="results" aria-label="{{ resultsLabel }}">
+      <article birr:for="result in results" birr:key="result.url" class="result-card">
+        <a class="result-title" href="{{ result.url }}" target="_blank" rel="noopener noreferrer">{{ result.title }}</a>
+        <p class="result-url" dir="ltr">{{ result.url }}</p>
+        <p class="result-snippet">{{ result.snippet }}</p>
+        <p class="result-meta">{{ result.source }} - {{ scoreLabel }} {{ result.score }}</p>
+      </article>
+    </section>
+
+    <p birr:if="results && results.length === 0 && !searching" class="state-error">{{ noResultsLabel }}</p>
+  </div>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { runSearch } from './search-engine';
+import { resolveInstantRef } from './dataset-lookup';
+import { t } from '../../i18n';
+
+const HANDOFF_KEY = 'imuslim.searchQuery';
+
+export default {
+  name: 'Search',
+  setup(ctx) {
+    const query = signal('');
+    const response = signal(null);
+    const searching = signal(false);
+
+    const title = computed(() => t('nav.search'));
+    const queryPlaceholder = computed(() => t('chrome.omniPlaceholder'));
+    const instantLabel = computed(() => t('search.instantAnswers'));
+    const resultsLabel = computed(() => t('search.results'));
+    const scoreLabel = computed(() => t('search.score'));
+    const searchingLabel = computed(() => t('search.searching'));
+    const emptyLabel = computed(() => t('search.empty'));
+    const noResultsLabel = computed(() => t('search.noResults'));
+    const searchAgainLabel = computed(() => t('dashboard.refresh'));
+
+    const hasInstant = computed(() => (response.value?.instantAnswers.length ?? 0) > 0);
+    const instantAnswers = computed(() => response.value?.instantAnswers ?? []);
+    const results = computed(() => response.value?.results ?? null);
+    const healthText = computed(() => {
+      const res = response.value;
+      if (!res) return '';
+      return res.adapters.map((a) => a.id + (a.ok ? '' : ' (' + (a.note ?? 'error') + ')')).join(' | ');
+    });
+
+    async function run() {
+      const q = query.value.trim();
+      if (q.length === 0) {
+        response.value = null;
+        return;
+      }
+      searching.value = true;
+      try {
+        const result = await runSearch(
+          q,
+          (url, init) => fetch(url, init),
+          async (refs) => {
+            const answers = [];
+            for (const ref of refs) {
+              try {
+                const answer = await resolveInstantRef(ref);
+                if (answer !== null) answers.push(answer);
+              } catch {
+                // unknown reference or integrity failure: skip rather than fake content
+              }
+            }
+            return answers;
+          }
+        );
+        response.value = result;
+      } finally {
+        searching.value = false;
+      }
+    }
+
+    function rerun() {
+      void run();
+    }
+
+    function onQuerySubmit(e) {
+      e.preventDefault();
+      void run();
+    }
+
+    onMount(ctx, () => {
+      // Omnibox handoff: a non-URL query lands here through sessionStorage.
+      try {
+        const handed = window.sessionStorage.getItem(HANDOFF_KEY);
+        if (handed !== null && handed.length > 0) {
+          query.value = handed;
+          window.sessionStorage.removeItem(HANDOFF_KEY);
+          void run();
+        }
+      } catch {
+        /* private mode */
+      }
+    });
+
+    return {
+      title, queryPlaceholder, instantLabel, resultsLabel, scoreLabel,
+      searchingLabel, emptyLabel, noResultsLabel, searchAgainLabel,
+      query, response, searching, hasInstant, instantAnswers, results, healthText,
+      rerun, onQuerySubmit
+    };
+  }
+};
+</script>
+
+<style scoped>
+.search {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  width: 100%;
+}
+
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.rerun-btn {
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-2);
+  border-radius: var(--radius-control);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-secondary);
+}
+
+.query-row {
+  margin-top: var(--sp-4);
+}
+
+.query-input {
+  height: 40px;
+  width: 100%;
+  border: 1px solid var(--border-1);
+  background: var(--surface-0);
+  color: var(--text-1);
+  border-radius: var(--radius-control);
+  padding-inline: var(--sp-3);
+  font-size: var(--fs-secondary);
+}
+
+.query-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.instant {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.instant-card {
+  padding: var(--sp-4);
+}
+
+.instant-label {
+  margin: 0;
+  font-size: var(--fs-secondary);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.instant-detail {
+  margin: var(--sp-2) 0 0 0;
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+  color: var(--text-1);
+  white-space: pre-line;
+}
+
+.health {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+.results {
+  margin-top: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.result-card {
+  border: 1px solid var(--border-1);
+  background: var(--surface-1);
+  border-radius: var(--radius-card);
+  padding: var(--sp-4);
+}
+
+.result-title {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.result-title:hover {
+  text-decoration: underline;
+}
+
+.result-url {
+  margin: var(--sp-1) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-snippet {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-secondary);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.result-meta {
+  margin: var(--sp-2) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+</style>
