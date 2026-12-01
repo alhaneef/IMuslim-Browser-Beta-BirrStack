@@ -94,8 +94,54 @@ export const journeyHadithSearch: Journey = {
   ]
 };
 
+export const journeySalahIqamahOffsets: Journey = {
+  name: 'salah: iqamah offset edit persists through the schema store',
+  platform: 'desktop-1920',
+  steps: [
+    { kind: 'run', fn: ({ root }) => {
+      const btn = Array.from(root.querySelectorAll('.rail-btn')).find(
+        (b) => b.getAttribute('aria-label') === 'Salah'
+      );
+      if (!btn) throw new Error('Salah rail button not found');
+      (btn as HTMLElement).click();
+    } },
+    { kind: 'wait', ms: 80 },
+    { kind: 'assertExists', target: '#salah-method' },
+    { kind: 'assertExists', target: '#iqamah-fajr' },
+    { kind: 'type', target: '#iqamah-fajr', text: '25' },
+    { kind: 'wait', ms: 60 },
+    { kind: 'run', fn: () => {
+      const keys = Object.keys(window.localStorage).filter((k) => k.includes('salah'));
+      if (keys.length === 0) throw new Error('salah settings not persisted to storage');
+    } }
+  ]
+};
+
+export const journeyKhatmMarkRead: Journey = {
+  name: 'khatm: mark pages read records the Hijri-day ledger',
+  platform: 'desktop-1920',
+  steps: [
+    { kind: 'run', fn: ({ root }) => {
+      const btn = Array.from(root.querySelectorAll('.rail-btn')).find(
+        (b) => b.getAttribute('aria-label') === 'Khatm'
+      );
+      if (!btn) throw new Error('Khatm rail button not found');
+      (btn as HTMLElement).click();
+    } },
+    { kind: 'wait', ms: 80 },
+    { kind: 'assertExists', target: '#khatm-from' },
+    { kind: 'type', target: '#khatm-from', text: '1' },
+    { kind: 'type', target: '#khatm-to', text: '10' },
+    { kind: 'tap', target: '.mark-btn' },
+    { kind: 'wait', ms: 60 },
+    { kind: 'assertText', target: '.mark-feedback', text: '1 - 10' }
+  ]
+};
+
 export const CRITICAL_JOURNEYS: readonly Journey[] = [
   journeyDashboardWidgets,
   journeyQuranOpenSurah,
-  journeyHadithSearch
+  journeyHadithSearch,
+  journeySalahIqamahOffsets,
+  journeyKhatmMarkRead
 ];

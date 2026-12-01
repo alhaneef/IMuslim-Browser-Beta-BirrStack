@@ -16,11 +16,11 @@
       <div class="mark-row">
         <label class="mark-field" for="khatm-from">
           <span class="mark-label">{{ fromLabel }}</span>
-          <input id="khatm-from" type="number" min="1" max="604" birr:value="{{ fromPage }}" birr:on:change="onFromChange" class="mark-input" />
+          <input id="khatm-from" type="number" min="1" max="604" value="{{ fromPage }}" birr:on:change="onFromChange" class="mark-input" />
         </label>
         <label class="mark-field" for="khatm-to">
           <span class="mark-label">{{ toLabel }}</span>
-          <input id="khatm-to" type="number" min="1" max="604" birr:value="{{ toPage }}" birr:on:change="onToChange" class="mark-input" />
+          <input id="khatm-to" type="number" min="1" max="604" value="{{ toPage }}" birr:on:change="onToChange" class="mark-input" />
         </label>
         <button class="mark-btn" birr:on:click="markTodayRead">{{ markLabel }}</button>
       </div>
@@ -37,7 +37,7 @@
       <h2 class="card-title">{{ azmTitle }}</h2>
       <p class="section-desc">{{ azmDesc }}</p>
       <label class="mode-row" for="khatm-azm">
-        <input id="khatm-azm" type="checkbox" birr:checked="{{ azmOn }}" birr:on:change="onAzmToggle" />
+        <input id="khatm-azm" type="checkbox" checked="{{ azmOn }}" birr:on:change="onAzmToggle" />
         <span>{{ azmTitle }}</span>
       </label>
       <p class="progress-line">{{ streakLabel }}: {{ streak }}</p>

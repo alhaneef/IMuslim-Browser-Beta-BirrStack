@@ -73,5 +73,16 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Widget catch blocks now log the genuine error before showing the degraded state (diagnosability without breaking UX).
 - Framework deltas verified against upstream and left recorded in `docs/BIRRSTACK_IMPROVEMENTS.md` (VERSION constant, compiler diagnostics/props/multi-interpolation/template-conditional, dom-helper name collisions); no framework source was modified in this milestone.
 - Gates: vitest 150/150 green, tsc clean, build green (127.13 kB raw / 32.53 kB gzip shell+apps+facade).
+- Commit `aecd12e` pushed and verified by hash.
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M7: Salah suite + Khatm/Azm
+
+- `Salah.birr`: live countdown card, six-row prayer timetable (adhan + Iqamah columns, active-prayer highlight), per-prayer Iqamah offset editor (0-120 minutes, engine defaults for blanks), calculation settings (six methods, Asr madhhab, four high-latitude rules), location form (label/lat/lng/UTC offset, all validated and persisted), Salah Mode toggle.
+- `SalahMode.birr` (SPEC 9.3): full-screen non-dismissable alertdialog at the Iqamah trigger (pure `pendingSalahTrigger` engine over UTC hours), pre-Salah adhkar drawn from the Hisn al-Muslim dataset (masjid chapter), single exit = confirming the prayer; per-prayer confirmation state holds the modal closed for the rest of that grace window; fires a toast on confirmation. Wired at the shell root so it blocks every surface.
+- `Khatm.birr` + `khatm-store.ts`: progress card (percent, pages of 604, remaining), Hijri-day ledger with explicit mark-pages-read, next-assignment preview from the pure khatm engine, Azm mode toggle with debt/streak accounting, anchors list. The engine stays pure and tested; the store owns only the persisted envelope.
+- Shell: Salah and Khatm nav items with icons, routes and outlets; Salah Mode mounted globally.
+- Compiler findings recorded upstream (13: keyed-list reconciliation keeps stale row content — cells now read the store via reactive functions; 14: `birr:class` emits broken codegen with interpolated values, object-literal form is the supported syntax; plus 12 on mixed-literal attributes and dead `birr:value`/`birr:checked` props) — all worked around with supported patterns, none left silently broken.
+- Gates: vitest 150/150 green (all five journeys pass, including the new salah iqamah persistence and khatm mark-read journeys), tsc clean, build green (129.48 kB raw / 32.90 kB gzip).
+- Live battle test on the production preview: Fajr row renders adhan 05:21 with Iqamah 05:41 (+20 default); editing the offset to 40 updated the row in-page to 06:01 and persisted `fajr: 40` in the versioned envelope; method select reflects Umm al-Qura; Salah Mode checkbox reflects the store; Khatm page renders 0% progress, the 604-page remaining count, and Hijri day 1448-06-21 in Arabic UI.
 
 Astaghfirullaaha wa atoobu ilayh.

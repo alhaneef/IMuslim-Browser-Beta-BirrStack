@@ -39,6 +39,30 @@
         </svg>
       </button>
 
+      <button
+        class="rail-btn {{ isSalah ? 'rail-btn-active' : '' }}"
+        birr:on:click="goSalah"
+        aria-current="{{ isSalah ? 'page' : 'false' }}"
+        aria-label="{{ salahLabel }}"
+        title="{{ salahLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5v4"/><path d="M9.5 5.5h5"/><path d="M5 20.5v-7a7 7 0 0 1 14 0v7"/><path d="M3.5 20.5h17"/><path d="M10 20.5v-3.5a2 2 0 0 1 4 0v3.5"/>
+        </svg>
+      </button>
+
+      <button
+        class="rail-btn {{ isKhatm ? 'rail-btn-active' : '' }}"
+        birr:on:click="goKhatm"
+        aria-current="{{ isKhatm ? 'page' : 'false' }}"
+        aria-label="{{ khatmLabel }}"
+        title="{{ khatmLabel }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5.5c2.2-1.7 4.9-2 7.5-1.4v14c-2.6-.6-5.3-.3-7.5 1.4-2.2-1.7-4.9-2-7.5-1.4v-14c2.6-.6 5.3-.3 7.5 1.4Z"/><path d="M12 5.5v14"/>
+        </svg>
+      </button>
+
       <div class="rail-spacer"></div>
 
       <button
@@ -80,8 +104,15 @@
       <div birr:if="isHadith" class="outlet">
         <Hadith />
       </div>
+      <div birr:if="isSalah" class="outlet">
+        <Salah />
+      </div>
+      <div birr:if="isKhatm" class="outlet">
+        <Khatm />
+      </div>
     </main>
 
+    <SalahMode />
     <Toaster />
   </div>
 </template>

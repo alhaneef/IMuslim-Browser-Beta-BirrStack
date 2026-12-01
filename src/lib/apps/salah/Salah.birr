@@ -27,10 +27,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr birr:for="row in rowItems" birr:key="row.name" class="tt-row {{ row.active ? 'tt-row-active' : '' }}">
-              <td class="tt-cell tt-cell-start">{{ row.label }}</td>
-              <td class="tt-cell tt-cell-end">{{ row.adhan }}</td>
-              <td class="tt-cell tt-cell-end">{{ row.iqamah }}</td>
+            <tr birr:for="name in prayerOrder" birr:key="name" class="tt-row" birr:class="{ 'tt-row-active': isActive(name) }">
+              <td class="tt-cell tt-cell-start">{{ prayerName(name) }}</td>
+              <td class="tt-cell tt-cell-end">{{ adhanFor(name) }}</td>
+              <td class="tt-cell tt-cell-end">{{ iqamahFor(name) }}</td>
             </tr>
           </tbody>
         </table>
@@ -41,14 +41,14 @@
       <h2 class="section-title">{{ offsetsTitle }}</h2>
       <p class="section-desc">{{ offsetsDesc }}</p>
       <div class="offset-grid">
-        <label birr:for="p in salahPrayers" birr:key="p" class="offset-item" for="iqamah-{{ p }}">
+        <label birr:for="p in salahPrayers" birr:key="p" class="offset-item" for="{{ prayerId(p) }}">
           <span class="offset-label">{{ prayerName(p) }}</span>
           <input
-            id="iqamah-{{ p }}"
+            id="{{ prayerId(p) }}"
             type="number"
             min="0"
             max="120"
-            birr:value="{{ offsetFor(p) }}"
+            value="{{ offsetFor(p) }}"
             birr:on:change="offsetChanged"
             class="offset-input"
           />
@@ -61,21 +61,21 @@
       <div class="calc-grid">
         <label class="calc-item" for="salah-method">
           <span class="offset-label">{{ methodLabel }}</span>
-          <select id="salah-method" birr:value="{{ methodValue }}" birr:on:change="onMethodChange" class="calc-input">
-            <option birr:for="m in methodOptions" birr:key="m.id" value="{{ m.id }}">{{ m.label }}</option>
+          <select id="salah-method" birr:on:change="onMethodChange" class="calc-input">
+            <option birr:for="m in methodOptions" birr:key="m.id" value="{{ m.id }}" selected="{{ m.id === methodValue }}">{{ m.label }}</option>
           </select>
         </label>
         <label class="calc-item" for="salah-school">
           <span class="offset-label">{{ schoolLabel }}</span>
-          <select id="salah-school" birr:value="{{ schoolValue }}" birr:on:change="onSchoolChange" class="calc-input">
-            <option value="standard">{{ schoolStandard }}</option>
-            <option value="hanafi">{{ schoolHanafi }}</option>
+          <select id="salah-school" birr:on:change="onSchoolChange" class="calc-input">
+            <option value="standard" selected="{{ schoolValue === 'standard' }}">{{ schoolStandard }}</option>
+            <option value="hanafi" selected="{{ schoolValue === 'hanafi' }}">{{ schoolHanafi }}</option>
           </select>
         </label>
         <label class="calc-item" for="salah-highlat">
           <span class="offset-label">{{ highLatLabel }}</span>
-          <select id="salah-highlat" birr:value="{{ highLatValue }}" birr:on:change="onHighLatChange" class="calc-input">
-            <option birr:for="hl in highLatOptions" birr:key="hl.id" value="{{ hl.id }}">{{ hl.label }}</option>
+          <select id="salah-highlat" birr:on:change="onHighLatChange" class="calc-input">
+            <option birr:for="hl in highLatOptions" birr:key="hl.id" value="{{ hl.id }}" selected="{{ hl.id === highLatValue }}">{{ hl.label }}</option>
           </select>
         </label>
       </div>
@@ -86,19 +86,19 @@
       <div class="loc-grid">
         <label class="calc-item" for="loc-label">
           <span class="offset-label">{{ labelLabel }}</span>
-          <input id="loc-label" type="text" maxlength="80" birr:value="{{ locLabelText }}" birr:on:change="onLabelChange" class="calc-input" />
+          <input id="loc-label" type="text" maxlength="80" value="{{ locLabelText }}" birr:on:change="onLabelChange" class="calc-input" />
         </label>
         <label class="calc-item" for="loc-lat">
           <span class="offset-label">{{ latLabel }}</span>
-          <input id="loc-lat" type="number" min="-90" max="90" step="0.0001" birr:value="{{ locLatText }}" birr:on:change="onLatChange" class="calc-input" />
+          <input id="loc-lat" type="number" min="-90" max="90" step="0.0001" value="{{ locLatText }}" birr:on:change="onLatChange" class="calc-input" />
         </label>
         <label class="calc-item" for="loc-lng">
           <span class="offset-label">{{ lngLabel }}</span>
-          <input id="loc-lng" type="number" min="-180" max="180" step="0.0001" birr:value="{{ locLngText }}" birr:on:change="onLngChange" class="calc-input" />
+          <input id="loc-lng" type="number" min="-180" max="180" step="0.0001" value="{{ locLngText }}" birr:on:change="onLngChange" class="calc-input" />
         </label>
         <label class="calc-item" for="loc-utc">
           <span class="offset-label">{{ utcLabel }}</span>
-          <input id="loc-utc" type="number" min="-12" max="14" step="0.5" birr:value="{{ locUtcText }}" birr:on:change="onUtcChange" class="calc-input" />
+          <input id="loc-utc" type="number" min="-12" max="14" step="0.5" value="{{ locUtcText }}" birr:on:change="onUtcChange" class="calc-input" />
         </label>
       </div>
     </section>
@@ -107,7 +107,7 @@
       <h2 class="section-title">{{ salahModeTitle }}</h2>
       <p class="section-desc">{{ salahModeDesc }}</p>
       <label class="mode-row" for="salah-mode-enabled">
-        <input id="salah-mode-enabled" type="checkbox" birr:checked="{{ salahModeOn }}" birr:on:change="onModeToggle" />
+        <input id="salah-mode-enabled" type="checkbox" checked="{{ salahModeOn }}" birr:on:change="onModeToggle" />
         <span>{{ salahModeEnabledLabel }}</span>
       </label>
     </section>
@@ -220,22 +220,25 @@ export default {
 
     const profile = computed(() => ({ id: 'active', name: '', offsets: salahSettings.value.iqamahOffsets }));
 
-    const rowItems = computed(() => {
-      const rows = [];
-      for (const name of PRAYER_ORDER) {
-        const isSalah = name !== 'sunrise';
-        rows.push({
-          name,
-          label: t('prayer.' + name),
-          adhan: formatHours(displayTimes.value[name]),
-          iqamah: isSalah
-            ? formatTriggerHours(triggerHours(displayTimes.value, profile.value, name))
-            : '-',
-          active: next.value.name === name && !next.value.dayComplete
-        });
-      }
-      return rows;
-    });
+    /* Reactive cell functions instead of a precomputed row list: the keyed
+       list reconciliation keeps existing row DOM, so every cell must track
+       the store itself (docs/BIRRSTACK_IMPROVEMENTS.md 13). */
+    const prayerOrder = PRAYER_ORDER;
+
+    function adhanFor(name) {
+      return formatHours(displayTimes.value[name]);
+    }
+
+    function iqamahFor(name) {
+      if (name === 'sunrise') return '-';
+      return formatTriggerHours(triggerHours(displayTimes.value, profile.value, name));
+    }
+
+    /* birr:class supports the object-literal form only (compiler 0.1.2 emits
+       broken codegen for interpolated class values — BIRRSTACK_IMPROVEMENTS 14). */
+    function isActive(name) {
+      return next.value.name === name && !next.value.dayComplete;
+    }
 
     const salahPrayers = SALAH_PRAYERS;
     const methodOptions = METHOD_OPTIONS;
@@ -245,6 +248,13 @@ export default {
 
     function prayerName(p) {
       return t('prayer.' + p);
+    }
+
+    /* Attribute interpolation only works when the WHOLE attribute is one
+       {{ }} expression (compiler 0.1.2 passes mixed literal+{{ }} through
+       verbatim — docs/BIRRSTACK_IMPROVEMENTS.md 12), so ids are computed. */
+    function prayerId(p) {
+      return 'iqamah-' + p;
     }
 
     function offsetFor(p) {
@@ -316,8 +326,9 @@ export default {
       schoolHanafi, highLatLabel, locationTitle, labelLabel, latLabel, lngLabel, utcLabel,
       salahModeTitle, salahModeDesc, salahModeEnabledLabel,
       dayComplete, nextName, nextCountdown, nextAdhan, fajrTime, locationLabel,
-      rowItems, salahPrayers, methodOptions, highLatOptions,
-      prayerName, offsetFor, offsetChanged, onMethodChange, onSchoolChange,
+      prayerOrder, salahPrayers, methodOptions, highLatOptions,
+      prayerName, prayerId, adhanFor, iqamahFor, isActive,
+      offsetFor, offsetChanged, onMethodChange, onSchoolChange,
       onHighLatChange, onLabelChange, onLatChange, onLngChange, onUtcChange,
       methodValue, schoolValue, highLatValue, locLabelText, locLatText, locLngText,
       locUtcText, salahModeOn, onModeToggle
