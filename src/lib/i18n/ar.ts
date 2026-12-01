@@ -121,5 +121,7 @@ export const ar: Record<TranslationKey, string> = {
   'date.hijri': 'هجري',
   'date.gregorian': 'ميلادي',
 
-  'common.dismiss': 'تجاهل'
+  'common.dismiss': 'تجاهل',
+
+  'adhkar.repeatTimes': 'تُقال {count} مِرَّاتٍ'
 };

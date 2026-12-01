@@ -10,7 +10,7 @@
       <article class="card">
         <h2 class="card-title">{{ nextLabel }}</h2>
         <div birr:if="!next">
-          <p class="salah-count">{{ loadingLabel }}</p>
+          <p class="state-loading">{{ loadingLabel }}</p>
         </div>
         <div birr:if="next">
           <p class="salah-name">{{ nextNameLabel }}</p>
@@ -19,6 +19,10 @@
         </div>
         <p class="card-note">{{ locationNote }}</p>
       </article>
+
+      <AyahWidget />
+      <HadithWidget />
+      <DhikrWidget />
     </section>
 
     <p class="welcome">{{ welcome }}</p>
@@ -28,6 +32,9 @@
 <script>
 import { computed, signal } from 'birrstack-core';
 import { onMount } from 'birrstack-core';
+import AyahWidget from './widgets/AyahWidget.birr';
+import HadithWidget from './widgets/HadithWidget.birr';
+import DhikrWidget from './widgets/DhikrWidget.birr';
 import { computePrayerTimes, fixHour, formatHours, METHODS } from '../../islamic/prayer-times';
 import { nextPrayerFrom, formatCountdown } from '../../islamic/next-prayer';
 import { toHijri, formatHijri, formatGregorian } from '../../islamic/hijri';
@@ -130,20 +137,6 @@ export default {
   }
 }
 
-.card {
-  background: var(--surface-1);
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-card);
-  padding: var(--sp-4) var(--sp-6);
-}
-
-.card-title {
-  margin: 0 0 var(--sp-3) 0;
-  font-size: var(--fs-body);
-  font-weight: 600;
-  color: var(--text-2);
-}
-
 .hijri-date {
   margin: 0;
   font-size: var(--fs-display);
@@ -178,14 +171,6 @@ export default {
   font-size: var(--fs-secondary);
   color: var(--text-2);
   font-variant-numeric: tabular-nums;
-}
-
-.card-note {
-  margin: var(--sp-3) 0 0 0;
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--border-1);
-  font-size: var(--fs-caption);
-  color: var(--text-3);
 }
 
 .welcome {

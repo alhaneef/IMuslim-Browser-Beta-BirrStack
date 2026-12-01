@@ -169,8 +169,9 @@ export interface QuranIndexEntry {
 }
 
 export interface HadithEntry {
-  n: number;
-  an: number;
+  /** The editions differ: Bukhari/Nawawi carry `an`, Muslim carries only `ref`. */
+  n?: number;
+  an?: number;
   ar: string;
   en?: string;
   ref: { book: number; hadith: number };

@@ -40,5 +40,17 @@ All dates are Hijri-first, verified live via the Aladhan gToH API (`https://api.
 - Compiler limitations found and recorded (BIRRSTACK_IMPROVEMENTS 7-10): component props not forwarded; multi-`{{ }}` attributes emit broken codegen; `birr:if` on `<template>` renders nothing. All worked around with supported patterns; none left as silent breakage.
 - Regression fixed with a unit test: Arabic locale must return the Arabic Hijri month name from `toHijri` (the dashboard had passed locale to `formatHijri` but not `toHijri`, leaking the Latin month name into Arabic strings; ICU verified to provide `جمادى الآخرة`).
 - Gates: vitest 131/131 green; tsc clean; build green (shell 47.21 kB raw / 15.80 kB gzip). Live battle test: theme cycle verified through all three modes with the `dark` class toggling and labels updating; RTL verified visually via screenshot (rail mirrors, cards align); settings envelope `{"_app":"imuslim","_v":1,...}` persisted and restored on a fresh load; Arabic Hijri date `21 جمادى الآخرة 1448 هـ` verified live.
+- Commit `15dce5e` pushed and verified by hash.
+
+## 21 Jumada al-Akhirah 1448 AH (Tuesday, 01-12-2026) — Milestone M5: dashboard content widgets
+
+- Added the three sacred-content widgets to the New Tab dashboard, all rendering from the integrity-verified bundled datasets: AyahWidget (random ayah from the full Qur'an index with translation and surah:ayah reference), HadithWidget (random hadith from al-Arba'in an-Nawawiyyah — 75 KB — with full reference; Sahih al-Bukhari and Sahih Muslim stay on-demand in the Hadith app so the dashboard never parses a 13 MB collection), DhikrWidget (random dhikr from Hisn al-Muslim with chapter label and the repeat count when the dhikr specifies one).
+- No-repeat window of 30 draws per SPEC Section 11.4 via the tested `pickWithoutRepeat`/`pushRecent` core helpers.
+- Shared card/refresh/empty-state styles promoted to the global base CSS (UI/UX standard Section 6.3); widget-specific styles remain scoped.
+- Defects found by live battle testing and fixed with regression coverage where applicable:
+  - `HadithEntry` interface declared `n`/`an` as required, but the real editions differ (Bukhari/Nawawi carry `an`, Muslim carries only `ref`) — interface corrected to match the actual verified datasets; reference rendering follows the dataset's widely-used `ref.hadith`.
+  - Ayah reference showed the Quran-wide global ayah number; corrected to the surah-local number (no invented numbering).
+  - DhikrWidget state key `text` collided with the framework's internal DOM helper of the same name and crashed the render — renamed, and the collision recorded upstream (BIRRSTACK_IMPROVEMENTS 11).
+- Gates: vitest 131/131 green; tsc clean; build green (59.33 kB raw / 18.11 kB gzip for the full dashboard). Live battle test on the production preview: all five widgets render real data simultaneously; references verified on screen ("An-Naas 114:3", "Forty Hadith of an-Nawawi #31", Arabic dhikr chapter); no console errors.
 
 Astaghfirullaaha wa atoobu ilayh.

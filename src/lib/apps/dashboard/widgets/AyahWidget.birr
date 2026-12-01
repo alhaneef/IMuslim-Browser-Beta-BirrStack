@@ -1,0 +1,113 @@
+<template>
+  <article class="card">
+    <header class="card-header">
+      <h3 class="card-title">{{ title }}</h3>
+      <button class="card-refresh" birr:on:click="draw" aria-label="{{ refreshLabel }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11.5A8 8 0 1 0 18.9 16"/><path d="M20 4v7h-7"/>
+        </svg>
+        <span>{{ refreshLabel }}</span>
+      </button>
+    </header>
+
+    <p birr:if="failed" class="state-error">{{ errorLabel }}</p>
+    <p birr:if="!ready && !failed" class="state-loading">{{ loadingLabel }}</p>
+    <div birr:if="ready && !failed">
+      <p class="ayah-arabic" dir="rtl" lang="ar">{{ arabic }}</p>
+      <p birr:if="translation" class="ayah-translation">{{ translation }}</p>
+      <p class="ayah-ref" dir="{{ refDir }}">{{ refText }}</p>
+    </div>
+  </article>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { loadQuranIndex, loadSurah } from '../../../data/loader';
+import { pickWithoutRepeat, pushRecent } from '../../../core/random';
+import { locale, t } from '../../../i18n';
+
+const NO_REPEAT_WINDOW = 30; /* SPEC Section 11.4: default no repeat within 30 draws */
+
+export default {
+  name: 'AyahWidget',
+  setup(ctx) {
+    const surah = signal(null);
+    const ayahIndex = signal(0);
+    const failed = signal(false);
+    let recent = [];
+
+    const title = computed(() => t('dashboard.verseOfMoment'));
+    const refreshLabel = computed(() => t('dashboard.refresh'));
+    const loadingLabel = computed(() => t('dashboard.loading'));
+    const errorLabel = computed(() => t('dashboard.loadError'));
+    const refDir = computed(() => (locale() === 'ar' ? 'rtl' : 'ltr'));
+
+    const ready = computed(() => surah.value !== null);
+    const arabic = computed(() => {
+      const s = surah.value;
+      return s ? s.ayahs[ayahIndex.value].t : '';
+    });
+    const translation = computed(() => {
+      const s = surah.value;
+      return s ? s.ayahs[ayahIndex.value].en || '' : '';
+    });
+    const refText = computed(() => {
+      const s = surah.value;
+      if (!s) return '';
+      /* The dataset's ayah `n` is the Quran-wide global number; references
+         use the surah-local number (no invented numbering, SPEC 7.2). */
+      return s.en + ' ' + s.n + ':' + (ayahIndex.value + 1);
+    });
+
+    async function draw() {
+      try {
+        const index = await loadQuranIndex();
+        failed.value = false;
+        const chosen = pickWithoutRepeat(
+          index.map((s) => s.n),
+          recent
+        );
+        recent = pushRecent(recent, chosen, NO_REPEAT_WINDOW);
+        const data = await loadSurah(chosen);
+        ayahIndex.value = Math.floor(Math.random() * data.ayahs.length);
+        surah.value = data;
+      } catch {
+        failed.value = true;
+      }
+    }
+
+    onMount(ctx, () => {
+      void draw();
+    });
+
+    return {
+      title, refreshLabel, loadingLabel, errorLabel, refDir,
+      failed, ready, arabic, translation, refText, draw
+    };
+  }
+};
+</script>
+
+<style scoped>
+.ayah-arabic {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  line-height: 1.7;
+  color: var(--text-1);
+}
+
+.ayah-translation {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-secondary);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.ayah-ref {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+</style>

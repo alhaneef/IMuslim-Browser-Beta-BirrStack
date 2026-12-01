@@ -1,0 +1,109 @@
+<template>
+  <article class="card">
+    <header class="card-header">
+      <h3 class="card-title">{{ title }}</h3>
+      <button class="card-refresh" birr:on:click="draw" aria-label="{{ refreshLabel }}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 11.5A8 8 0 1 0 18.9 16"/><path d="M20 4v7h-7"/>
+        </svg>
+        <span>{{ refreshLabel }}</span>
+      </button>
+    </header>
+
+    <p birr:if="failed" class="state-error">{{ errorLabel }}</p>
+    <p birr:if="!ready && !failed" class="state-loading">{{ loadingLabel }}</p>
+    <div birr:if="ready && !failed">
+      <p class="hadith-arabic" dir="rtl" lang="ar">{{ arabic }}</p>
+      <p birr:if="english" class="hadith-english">{{ english }}</p>
+      <p class="hadith-ref" dir="{{ refDir }}">{{ refText }}</p>
+    </div>
+  </article>
+</template>
+
+<script>
+import { computed, signal } from 'birrstack-core';
+import { onMount } from 'birrstack-core';
+import { loadHadithCollection } from '../../../data/loader';
+import { pickWithoutRepeat, pushRecent } from '../../../core/random';
+import { locale, t } from '../../../i18n';
+
+/* The moment widget reads al-Arba'in an-Nawawiyyah (75 KB, fully authentic,
+   referenced) so the dashboard never pays for a 13 MB collection parse.
+   Sahih al-Bukhari and Sahih Muslim live in the Hadith app with on-demand
+   loading (SPEC Section 7.1). */
+const COLLECTION_ID = 'nawawi';
+const NO_REPEAT_WINDOW = 30; /* SPEC Section 11.4 */
+
+export default {
+  name: 'HadithWidget',
+  setup(ctx) {
+    const hadith = signal(null);
+    const collectionName = signal('');
+    const failed = signal(false);
+    let recent = [];
+
+    const title = computed(() => t('dashboard.hadithOfMoment'));
+    const refreshLabel = computed(() => t('dashboard.refresh'));
+    const loadingLabel = computed(() => t('dashboard.loading'));
+    const errorLabel = computed(() => t('dashboard.loadError'));
+    const refDir = computed(() => (locale() === 'ar' ? 'rtl' : 'ltr'));
+
+    const ready = computed(() => hadith.value !== null);
+    const arabic = computed(() => (hadith.value ? hadith.value.ar : ''));
+    const english = computed(() => (hadith.value ? hadith.value.en || '' : ''));
+    const refText = computed(() => {
+      const h = hadith.value;
+      if (!h) return '';
+      /* Reference number follows the dataset's widely-used ref.hadith
+         (Bukhari/Nawawi carry `an`, Muslim carries only `ref`). */
+      const num = h.ref ? h.ref.hadith : (h.n ?? h.an);
+      return collectionName.value + ' #' + num;
+    });
+
+    async function draw() {
+      try {
+        const collection = await loadHadithCollection(COLLECTION_ID);
+        failed.value = false;
+        collectionName.value = collection.name;
+        const entry = pickWithoutRepeat(collection.hadiths, recent);
+        recent = pushRecent(recent, entry, NO_REPEAT_WINDOW);
+        hadith.value = entry;
+      } catch {
+        failed.value = true;
+      }
+    }
+
+    onMount(ctx, () => {
+      void draw();
+    });
+
+    return {
+      title, refreshLabel, loadingLabel, errorLabel, refDir,
+      failed, ready, arabic, english, refText, draw
+    };
+  }
+};
+</script>
+
+<style scoped>
+.hadith-arabic {
+  margin: 0;
+  font-family: var(--font-arabic);
+  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+  line-height: 1.8;
+  color: var(--text-1);
+}
+
+.hadith-english {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-secondary);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.hadith-ref {
+  margin: var(--sp-3) 0 0 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+</style>

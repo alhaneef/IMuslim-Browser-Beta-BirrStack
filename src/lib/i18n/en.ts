@@ -121,7 +121,9 @@ export const en = {
   'date.hijri': 'Hijri',
   'date.gregorian': 'Gregorian',
 
-  'common.dismiss': 'Dismiss'
+  'common.dismiss': 'Dismiss',
+
+  'adhkar.repeatTimes': 'Say it {count} times'
 } as const;
 
 export type TranslationKey = keyof typeof en;
