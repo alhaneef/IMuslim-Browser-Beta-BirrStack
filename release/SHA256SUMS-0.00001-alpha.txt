@@ -1,3 +1,0 @@
-1965b2c42e39cd9ef3e36b2434fdcb555bdb91a8bf1735fadee4f3d015b572a7  IMuslim.Browser-AlphaPreview-0.00001-setup.exe
-e00e9468c28465fc57c56341726b2f3acfa35db0bb3f7dbddddd256f4f63978e  IMuslim.Browser-AlphaPreview-0.00001.AppImage
-c7e1f3cd86d06720cd1acbd46db1b9fd8b656e5fbadf1047ef42adf709a97590  IMuslim.Browser-AlphaPreview-0.00001.apk
