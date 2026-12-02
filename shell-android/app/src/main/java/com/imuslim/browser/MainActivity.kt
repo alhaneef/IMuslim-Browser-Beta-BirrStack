@@ -14,8 +14,10 @@ import android.webkit.PermissionRequest
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -32,9 +34,28 @@ import java.util.concurrent.TimeUnit
 class MainActivity : ComponentActivity() {
 
     companion object {
-        const val START_URL = "file:///android_asset/dist/index.html"
+        /**
+         * The bundled app is served through WebViewAssetLoader from a real https
+         * origin instead of file:///android_asset — on a file:// origin the WebView
+         * treats `crossorigin` module scripts as CORS requests from origin `null`
+         * and blocks them (no JS runs → blank screen), and CSP `script-src 'self'`
+         * plus localStorage are equally broken on a null origin.
+         */
+        const val START_URL = "https://appassets.androidplatform.net/assets/dist/index.html"
+        const val ASSET_ORIGIN_PREFIX = "https://appassets.androidplatform.net/assets/"
         const val NATIVE_BRIDGE_NAME = "__imuslimNative"
         private const val PERMISSION_TIMEOUT_SECONDS = 10L
+    }
+
+    /**
+     * Serves app/src/main/assets under https://appassets.androidplatform.net/assets/
+     * (androidx.webkit). Non-asset http/https requests are not intercepted: this is a
+     * real browser and remote pages stay in the engine.
+     */
+    private val assetLoader: WebViewAssetLoader by lazy {
+        WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
     }
 
     lateinit var webView: WebView
@@ -99,13 +120,25 @@ class MainActivity : ComponentActivity() {
         // Safe Browsing strict is enforced via the manifest meta-data
         // android.webkit.WebViewEnableSafeBrowsing.
 
-        webView.webViewClient = object : WebViewClient() {
+        webView.webViewClient = object : WebViewClientCompat() {
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest
+            ): WebResourceResponse? {
+                // Bundled-app requests are answered from assets on a real https
+                // origin; every other http/https request returns null here and the
+                // WebView performs its normal network load.
+                return assetLoader.shouldInterceptRequest(request.url)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (!request.isForMainFrame) return false
                 val url = request.url.toString()
-                // Navigation stays internal for http/https + the bundled asset app.
+                // Navigation stays internal for http/https + the bundled app origin
+                // (https://appassets.androidplatform.net/assets/, served by the
+                // asset loader above).
                 return !(url.startsWith("https://") || url.startsWith("http://") ||
-                    url.startsWith("file:///android_asset/"))
+                    url.startsWith(ASSET_ORIGIN_PREFIX) || url.startsWith("file:///android_asset/"))
             }
 
             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {

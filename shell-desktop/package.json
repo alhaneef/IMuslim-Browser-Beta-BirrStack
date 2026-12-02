@@ -6,8 +6,9 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win --x64",
-    "dist:linux": "electron-builder --linux --x64"
+    "patch:nsis": "node scripts/patch-nsis-uninstaller.cjs",
+    "dist:win": "npm run patch:nsis && electron-builder --win --x64",
+    "dist:linux": "npm run patch:nsis && electron-builder --linux --x64"
   },
   "devDependencies": {
     "electron": "45.5.0",

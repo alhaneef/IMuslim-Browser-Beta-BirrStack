@@ -10,7 +10,14 @@ files:
   - main.js
   - preload.cjs
   - build/**/*
-compression: normal
+# maximum: best compression for the NSIS installer payload and AppImage squashfs.
+compression: maximum
+# Explicit (also the electron-builder default): the shell sources + build assets
+# are packed into app.asar; the web UI ships as an extraResource next to it.
+asar: true
+# afterPack: strips non-en locale packs from the packed app (see
+# scripts/strip-locales.cjs). Runs on every packed target (nsis + AppImage).
+afterPack: scripts/strip-locales.cjs
 publish: null
 # NSIS uninstaller generation runs the installer stub once; on Linux
 # electron-builder 26 uses its bundled wine toolset for that (checksum-pinned,
@@ -33,6 +40,10 @@ win:
   signExecutable: false
 nsis:
   oneClick: false
+  # NOTE: electron-builder 26 has no `nsis.solid` option (removed with the 7z-app-package
+  # architecture; NsisTarget.js sets SetCompressor=zlib on purpose and the size lever is the
+  # top-level `compression: maximum`, which compresses the embedded app-64.7z at -mx=9).
+  # Setting solid:true here fails electron-builder 26.18.1 schema validation.
   allowToChangeInstallationDirectory: true
   artifactName: IMuslim-Browser-Setup-${version}.${ext}
 linux:
